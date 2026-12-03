@@ -115,6 +115,7 @@ details.intro a{color:var(--accent);font-weight:600}
 
 </head>
 <body>
+<nav dir="rtl" lang="ar" style="max-width:64rem;margin:0 auto;padding:12px max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px));font-family:var(--font-body,system-ui,sans-serif);font-size:15px"><a href="../eu/" style="color:var(--accent,#1257b8);font-weight:600;text-decoration:none">كل عروض أوروبا: الصفحة العامة للمحرك ←</a></nav>
 <div class="wrap" dir="rtl" lang="ar">
   <header>
     <h1>عروض أوروبا مرتبة بالربح في الجزائر</h1>
@@ -142,7 +143,7 @@ details.intro a{color:var(--accent);font-weight:600}
 
   <section class="panel" aria-label="الفلاتر">
     <div class="quick" role="group" aria-label="اختيارات سريعة">
-      <button type="button" class="qchip" id="qDz" aria-pressed="false">المؤهلة للاستيراد للجزائر: بنزين، أقل من 3 سنوات</button>
+      <button type="button" class="qchip" id="qDz" aria-pressed="false">المؤهلة للاستيراد للجزائر: بنزين أو هجين، أقل من 3 سنوات</button>
       <button type="button" class="qchip" data-m="a" id="qP10" aria-pressed="false">ربح 10% فأكثر</button>
       <button type="button" class="qchip" id="qNew3" aria-pressed="false">ظهرت في آخر 3 أيام</button>
       <button type="button" class="qchip" data-m="a" id="qAlive" aria-pressed="false">مفحوصة: الإعلان حيّ</button>
@@ -336,8 +337,10 @@ const getJson = (name) => (typeof window.DZ_LOAD === "function" ? window.DZ_LOAD
   // The header's facts. (3 Dec 2026) The copy on the GitHub site starts WITHOUT them (its page file is public: no count, date or rate of the
   // owner's inside) and receives them with its decrypted data through window.DZ_SET_INFO (tools/dz_site_build.mjs).
   function headInfo() {
-    $("sub").textContent = !INFO.boardAt ? "من الأكثر ربحاً إلى الأقل." : "من الأكثر ربحاً إلى الأقل. آخر تحديث للترتيب: " + when(INFO.boardAt) + " · " + fmt(INFO.total) + " عرضاً، منها " + fmt(INFO.ranked) + " مرتبة"
-      + (INFO.fresh ? " و" + INFO.fresh + " جديدة" : "") + (INFO.pricesNewestAd ? " · أسعار الجزائر: إعلانات حتى " + dayOf(INFO.pricesNewestAd) : "");
+    // (3 Dec 2026, owner: "the best out of millions, not of 12,000") the subtitle says what the list was chosen from
+    const from = INFO.pool ? "المحرك قرأ " + fmt(INFO.pool.rows) + " إعلاناً، منها " + fmt(INFO.pool.withRef) + " مؤهلة للجزائر ولموديلها سعر مرجعي هناك. هذه أفضلها ربحاً: " : "";
+    $("sub").textContent = !INFO.boardAt ? "من الأكثر ربحاً إلى الأقل." : "من الأكثر ربحاً إلى الأقل. " + from + fmt(INFO.total) + " عرضاً، منها " + fmt(INFO.ranked) + " مرتبة"
+      + (INFO.fresh ? " و" + INFO.fresh + " جديدة" : "") + ". آخر تحديث للترتيب: " + when(INFO.boardAt) + (INFO.pricesNewestAd ? " · أسعار الجزائر: إعلانات حتى " + dayOf(INFO.pricesNewestAd) : "");
     $("ratesNote").textContent = INFO.rates
       ? "التكلفة حتى الجزائر: السعر زائد " + fmt(INFO.rates.freight) + " يورو شحن بسعر الصرف " + INFO.rates.parallel + "، ثم الجمارك بسعر الصرف " + INFO.rates.official + "، ثم رسم ثابت حسب حجم المحرك."
       : "التكلفة حتى الجزائر: السعر زائد الشحن بسعر الصرف الموازي، ثم الجمارك بسعر الصرف الرسمي، ثم رسم ثابت حسب حجم المحرك.";
@@ -413,7 +416,7 @@ const getJson = (name) => (typeof window.DZ_LOAD === "function" ? window.DZ_LOAD
       if (words.length && !words.every((w) => o._t.includes(w))) return false;
       if (cut && !(o._seen >= cut)) return false;
       if (s.noB2b && o.b2b) return false;
-      if (s.qDz && !(o.f === "petrol" && o.y >= curY - 2)) return false;
+      if (s.qDz && !((o.f === "petrol" || o.f === "hybrid") && o.y >= curY - 2)) return false; // owner, 3 Dec evening: hybrid is eligible too
       if (s.qBFit && !((o.f === "electric" || (o.cc > 0 && o.cc <= 1800)) && o.p <= 20000)) return false;
       if (s.qB25 && !(o.dn >= 25)) return false;
       if (s.qBm10 && !(o.dm >= 10)) return false;
@@ -455,7 +458,8 @@ const getJson = (name) => (typeof window.DZ_LOAD === "function" ? window.DZ_LOAD
     $("fNoWarn").parentNode.lastChild.textContent = mode === "b" ? " إخفاء العروض التي عليها تحذير (سعر مشكوك)" : " أخفِ التي عليها تحذير";
     ALL = mode === "b" ? ALLB : ALLA;
     $("sub").textContent = mode === "b"
-      ? "كل الموديلات مرتبة بنسبة انخفاض السعر عن سعر الجديد في أوروبا." + (INFO.wide && INFO.wide.at ? " آخر تحديث: " + when(INFO.wide.at) + " · " + fmt(INFO.wide.total) + " عرضاً من " + fmt(INFO.wide.models) + " موديلاً" : "")
+      ? (INFO.pool ? "المحرك قرأ " + fmt(INFO.pool.rows) + " إعلاناً، منها " + fmt(INFO.pool.withoutRef) + " مؤهلة للجزائر وليس لموديلها سعر مرجعي هناك. هذه أفضلها في كل موديل" : "أفضل العروض في كل موديل")
+        + (INFO.wide ? ": " + fmt(INFO.wide.total) + " عرضاً من " + fmt(INFO.wide.models) + " موديلاً" : "") + "، مرتبة بنسبة انخفاض السعر عن سعر الجديد في أوروبا." + (INFO.wide && INFO.wide.at ? " آخر تحديث: " + when(INFO.wide.at) : "")
       : SUB_A;
     const old = $("sub").querySelector(".sample"); if (old) old.remove();
     if (mode === "b" && INFO.wide && INFO.wide.sample) $("sub").appendChild(el("span", "sample", "بيانات تجريبية"));
@@ -507,7 +511,7 @@ const getJson = (name) => (typeof window.DZ_LOAD === "function" ? window.DZ_LOAD
       if (cut && !(o._seen >= cut)) return false;
       if (s.noB2b && o.b2b) return false;
       if (s.noWarn && (o.old || o.sus || o.ccq || o.b2b)) return false;
-      if (s.qDz && o.f !== "petrol") return false;           // every offer here is already under 3 years at its arrival
+      if (s.qDz && o.f !== "petrol" && o.f !== "hybrid") return false;           // every offer here is already under 3 years at its arrival
       if (s.qP10 && !(o.pct >= 10)) return false;
       if (cut3 && !(o._seen >= cut3)) return false;
       if (s.qAlive && o.ok !== 1) return false;
@@ -634,7 +638,8 @@ const getJson = (name) => (typeof window.DZ_LOAD === "function" ? window.DZ_LOAD
     chk({ qBm10: true }, "", "qBm10 recent"); chk({ qBm10: true, st: "all" }, "3", "qBm10 all");
     chk({ dn: 30 }, "2,1", "min dn");
     chk({ dm: 0 }, "1,4", "min dm");
-    chk({ qDz: true }, "2,1", "qDz petrol and young");
+    chk({ qDz: true }, "2,1,4", "qDz petrol or hybrid, young");
+    ok(filterB([mk(11, { f: "electric" }), mk(12, { f: "hybrid" }), mk(13, {})], S({ qDz: true }), T).list.map((x) => x.id).sort().join(",") === "12,13", "qDz leaves the electric out");
     chk({ fuels: ["hybrid"] }, "4", "fuel pick");
     chk({ qNew3: true, st: "all" }, "2,1,4", "since 3 days");
     chk({ q: "t4" }, "4", "words");
@@ -652,7 +657,7 @@ const getJson = (name) => (typeof window.DZ_LOAD === "function" ? window.DZ_LOAD
     sheet.textContent = "";
     if (!current.length) sheet.appendChild(el("p", "empty", "لا عروض بهذه الفلاتر. جرّب «الكل: المرتبة والقديمة» أو امسح الفلاتر."));
     for (const o of current.slice(0, shown)) sheet.appendChild(mode === "b" ? rowB(o) : row(o));
-    $("count").textContent = fmt(current.length) + " عرضاً من " + fmt(ALL.length) + (current.length > shown ? " · المعروض الآن أول " + shown : "") + (hiddenSus ? " · أُخفي " + fmt(hiddenSus) + " عرضاً بسعر مشكوك" : "");
+    $("count").textContent = fmt(current.length) + " عرضاً تطابق اختيارك من أفضل " + fmt(ALL.length) + " في هذه القائمة" + (current.length > shown ? " · المعروض الآن أول " + shown : "") + (hiddenSus ? " · أُخفي " + fmt(hiddenSus) + " عرضاً بسعر مشكوك" : "");
     const act = [];
     for (const k of ["makes", "models", "ccs", "srcs", "fuels", "gears"]) if (picked[k].size) act.push($(lists[k].sumId).textContent);
     for (const id of QUICK) if (pressed(id) && !$(id).hidden) act.push($(id).textContent);
