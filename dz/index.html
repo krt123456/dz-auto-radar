@@ -1,0 +1,715 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="dz-data-base" content="https://raw.githubusercontent.com/krt123456/dz-auto-radar/dz-data/">
+<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>عروض الربح في الجزائر</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Layout (the look of the owner's public EU page, page/deals.template.html, in Arabic and right to left): one reading column. A filter panel
+   above one ranked sheet of offers; the profit sits in a fixed rail at the start of every row. */
+:root{
+  --bg:#f2f4f7; --surface:#ffffff; --ink:#121b25; --muted:#546271; --line:#d8dfe7;
+  --accent:#1257b8; --accent-ink:#ffffff; --chip:#e7ecf2;
+  --good:#12643a; --good-bg:#dff3e7; --warn:#8a4f00; --warn-bg:#fff0d4; --fresh:#0b4a8f; --fresh-bg:#dbe9fb;
+  --font-display:"Space Grotesk","IBM Plex Sans Arabic",system-ui,"Noto Sans Arabic","Segoe UI",Tahoma,sans-serif;
+  --font-body:"Inter","IBM Plex Sans Arabic",system-ui,"Noto Sans Arabic","Segoe UI",Tahoma,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f141a; --surface:#182029; --ink:#e6ecf2; --muted:#97a5b3; --line:#2a3541;
+    --accent:#7ab3ff; --accent-ink:#0b1622; --chip:#222c37;
+    --good:#8fe0b0; --good-bg:#153526; --warn:#ffd28a; --warn-bg:#3a2e12; --fresh:#a9cbff; --fresh-bg:#16304f;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f141a; --surface:#182029; --ink:#e6ecf2; --muted:#97a5b3; --line:#2a3541;
+  --accent:#7ab3ff; --accent-ink:#0b1622; --chip:#222c37;
+  --good:#8fe0b0; --good-bg:#153526; --warn:#ffd28a; --warn-bg:#3a2e12; --fresh:#a9cbff; --fresh-bg:#16304f;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:15px;line-height:1.6}
+.wrap{max-width:64rem;margin:0 auto;padding-block:20px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:14px}
+h1{font-family:var(--font-display);font-size:1.6rem;line-height:1.3;margin:0;text-wrap:balance}
+.sub{color:var(--muted);margin:4px 0 0}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.panel ul{margin:0;padding-inline-start:20px;max-width:72ch}
+.panel li{margin:5px 0}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));gap:10px 14px;align-items:end}
+.field{display:flex;flex-direction:column;gap:3px;min-width:0}
+.field>span{font-size:.8rem;color:var(--muted)}
+.multi{position:relative;min-width:0}
+.multi summary{list-style:none;cursor:pointer;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.multi summary::-webkit-details-marker{display:none}
+.multi summary::after{content:" ▾";color:var(--muted)}
+.multi[open] summary{border-color:var(--accent)}
+.multi-list{position:absolute;z-index:20;inset-inline-start:0;min-width:100%;width:max-content;max-width:min(22rem,90vw);max-height:19rem;overflow-y:auto;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 10px;margin-top:4px;box-shadow:0 8px 22px rgba(0,0,0,.18)}
+.multi-list label{display:flex;gap:7px;align-items:center;padding:3px 0;font-size:.92rem;color:var(--ink)}
+.multi-list .mclear{font:inherit;background:none;border:0;color:var(--accent);cursor:pointer;padding:2px 0 6px;font-weight:600}
+select,input[type=search],input[type=number],input[type=text]{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 9px;width:100%;min-width:0}
+.checks{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:12px}
+.checks label{display:inline-flex;gap:7px;align-items:center}
+.go{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+.btn{font:inherit;font-weight:600;background:var(--accent);color:var(--accent-ink);border:1px solid var(--accent);border-radius:8px;padding:9px 16px;cursor:pointer;text-decoration:none;display:inline-block}
+.btn.quiet{background:transparent;color:var(--accent);border-color:var(--line);font-weight:500}
+:is(.btn,a,select,input,summary,button):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#count{color:var(--muted)}
+.sheet{background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.row{display:grid;grid-template-columns:8.5rem minmax(0,1fr);gap:4px 16px;padding:13px 16px;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.rank{color:var(--muted);font-size:.82rem;font-variant-numeric:tabular-nums}
+.price{font-family:var(--font-display);font-size:1.4rem;font-weight:700;white-space:nowrap;line-height:1.25;font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate;text-align:right}
+.price.good{color:var(--good)}
+.price.neg{color:var(--warn)}
+.title{font-weight:600;overflow-wrap:anywhere;direction:ltr;unicode-bidi:isolate;text-align:right}
+.meta{color:var(--muted);font-size:.93rem;overflow-wrap:anywhere}
+.bit{unicode-bidi:isolate}
+.bit + .bit::before{content:" · "}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{border-radius:6px;padding:1px 8px;font-size:.84rem}
+.chip.good{background:var(--good-bg);color:var(--good)}
+.chip.warn{background:var(--warn-bg);color:var(--warn)}
+.chip.plain{background:var(--chip);color:var(--ink)}
+.chip.fresh{background:var(--fresh-bg);color:var(--fresh)}
+.quick{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.qchip{font:inherit;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:6px 13px;cursor:pointer;text-align:start}
+.qchip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+details.moref{margin-top:12px}
+details.moref>summary{cursor:pointer;color:var(--accent);font-weight:600}
+details.moref[open]>summary{margin-bottom:10px}
+#active{color:var(--muted);font-size:.9rem;flex-basis:100%}
+.saved{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin-top:12px}
+.saved .lbl{color:var(--muted);font-size:.9rem}
+.saved input{width:11rem}
+#savedList{display:contents}
+.pill{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--bg)}
+.pill button{font:inherit;background:transparent;color:var(--ink);border:0;padding:4px 10px;cursor:pointer}
+.pill button.x{color:var(--muted);padding:4px 4px 4px 9px}
+.pill button:hover{color:var(--accent)}
+.links{margin-top:8px;display:flex;flex-wrap:wrap;gap:4px 16px}
+.links a{color:var(--accent);font-weight:600;text-decoration:none}
+.links a:hover{text-decoration:underline}
+.empty{color:var(--muted);padding:18px 16px}
+details.panel summary{cursor:pointer;font-family:var(--font-display);font-weight:600}
+details.intro summary .intro-h{font-size:1.05rem}
+details.intro summary .intro-sub{font-family:var(--font-body);font-weight:400;color:var(--muted);font-size:.9rem;margin-inline-start:4px}
+details.intro[open] summary{margin-bottom:8px}
+details.intro a{color:var(--accent);font-weight:600}
+@media (max-width:34rem){.row{grid-template-columns:minmax(0,1fr)}.rail{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}}
+[hidden]{display:none !important}
+/* the list switch (3 Dec 2026, list B): two big segments at the top */
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg button{font:inherit;font-weight:600;text-align:center;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:12px 10px;cursor:pointer;line-height:1.35}
+.seg button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.note{background:var(--fresh-bg);color:var(--fresh);border-radius:10px;padding:10px 14px;font-size:.93rem;margin:0}
+.sample{display:inline-block;margin-inline-start:8px;background:var(--warn-bg);color:var(--warn);border-radius:6px;padding:0 8px;font-size:.8rem;font-weight:600;vertical-align:middle}
+.rail .small{font-size:.8rem;color:var(--muted)}
+#selftest{direction:ltr;white-space:pre-wrap;font:12px/1.4 monospace;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px;margin:0}
+</style>
+
+</head>
+<body>
+<div class="wrap" dir="rtl" lang="ar">
+  <header>
+    <h1>عروض أوروبا مرتبة بالربح في الجزائر</h1>
+    <p class="sub" id="sub">من الأكثر ربحاً إلى الأقل.</p>
+  </header>
+
+  <div class="seg" id="seg" role="group" aria-label="القائمة" hidden>
+    <button type="button" id="segA" aria-pressed="true">بسعر الجزائر: الربح</button>
+    <button type="button" id="segB" aria-pressed="false">كل الموديلات: التخفيض عن الجديد</button>
+  </div>
+  <pre id="selftest" hidden></pre>
+
+  <details class="panel intro" id="intro">
+    <summary><span class="intro-h">اقرأ أولاً</span> <span class="intro-sub">كيف يُحسب الربح، ومعنى «بلا ترتيب»، ومتى تتجدد الصفحة</span></summary>
+    <ul>
+      <li>الربح هو سعر البيع المتوقع في الجزائر ناقص التكلفة حتى الجزائر. سعر البيع المتوقع يؤخذ من إعلانات واد كنيس ناقص 5 في المئة.</li>
+      <li id="ratesNote"></li>
+      <li>كل العروض هنا مؤهلة للجزائر: أقل من 3 سنوات عند الوصول، بنزين أو هجين أو كهرباء.</li>
+      <li>العروض «المرتبة» شوهدت حديثاً أو فُحصت صفحتها. العروض «بلا ترتيب» قديمة ولم تُفحص منذ أكثر من أسبوع، وأغلبها بيع: افتح الإعلان لتتأكد.</li>
+      <li>الصفحة صورة من آخر تحديث كبير، وتتجدد بعد كل تحديث. الإعلانات الجديدة جداً تصل في تنبيهات التطبيق.</li>
+      <li>حين يعجبك عرض، افتح الإعلان في موقعه وتواصل مع البائع عبر الموقع نفسه.</li>
+      <li>لمعرفة أقصى سعر لكل موديل وسنة في أي موقع آخر: <a href="https://claude.ai/artifact/DeAVF13FMckPnrAfY4Tezg" target="_blank" rel="noopener">دليل أسعار الشراء</a>.</li>
+    </ul>
+  </details>
+
+  <section class="panel" aria-label="الفلاتر">
+    <div class="quick" role="group" aria-label="اختيارات سريعة">
+      <button type="button" class="qchip" id="qDz" aria-pressed="false">المؤهلة للاستيراد للجزائر: بنزين، أقل من 3 سنوات</button>
+      <button type="button" class="qchip" data-m="a" id="qP10" aria-pressed="false">ربح 10% فأكثر</button>
+      <button type="button" class="qchip" id="qNew3" aria-pressed="false">ظهرت في آخر 3 أيام</button>
+      <button type="button" class="qchip" data-m="a" id="qAlive" aria-pressed="false">مفحوصة: الإعلان حيّ</button>
+      <button type="button" class="qchip" id="qFocus" aria-pressed="false">إسبانيا، فرنسا، ألمانيا، بولندا، ليتوانيا</button>
+      <button type="button" class="qchip" data-m="b" id="qBFit" aria-pressed="false" hidden>الأنسب للجزائر: محرك حتى 1800 وسعر حتى 20 ألف يورو</button>
+      <button type="button" class="qchip" data-m="b" id="qB25" aria-pressed="false" hidden>تخفيض 25٪ فأكثر عن الجديد</button>
+      <button type="button" class="qchip" data-m="b" id="qBm10" aria-pressed="false" hidden>أرخص من مثيلاتها بـ 10٪ فأكثر</button>
+      <button type="button" class="qchip" data-m="b" id="qBNoWarn" aria-pressed="false" hidden>بدون تحذير</button>
+    </div>
+    <div class="filters">
+      <div class="field"><span>الماركة (واحدة أو أكثر)</span><details class="multi" id="dMake"><summary id="sMake">كل الماركات</summary><div class="multi-list" id="lMake"></div></details></div>
+      <div class="field"><span>الموديل (واحد أو أكثر)</span><details class="multi" id="dModel"><summary id="sModel">كل الموديلات</summary><div class="multi-list" id="lModel"></div></details></div>
+      <div class="field"><span>البلد (واحد أو أكثر)</span><details class="multi" id="dCc"><summary id="sCc">كل البلدان</summary><div class="multi-list" id="lCc"></div></details></div>
+      <div class="field"><span>الموقع (واحد أو أكثر)</span><details class="multi" id="dSrc"><summary id="sSrc">كل المواقع</summary><div class="multi-list" id="lSrc"></div></details></div>
+      <div class="field"><span>الوقود (واحد أو أكثر)</span><details class="multi" id="dFuel"><summary id="sFuel">كل أنواع الوقود</summary><div class="multi-list" id="lFuel"></div></details></div>
+      <label class="field"><span>السعر إلى (يورو)</span><input type="number" id="fPrice" inputmode="numeric" min="0" step="500" placeholder="بلا حد"></label>
+      <label class="field"><span>أقصى كيلومترات</span><input type="number" id="fKm" inputmode="numeric" min="0" step="5000" placeholder="بلا حد"></label>
+      <label class="field" data-m="a"><span>أدنى نسبة ربح (%)</span><input type="number" id="fPct" inputmode="decimal" step="1" placeholder="بلا حد"></label>
+      <label class="field" data-m="b" hidden><span>أدنى تخفيض عن الجديد (٪)</span><input type="number" id="fDn" inputmode="decimal" step="1" placeholder="بلا حد"></label>
+      <label class="field" data-m="b" hidden><span>أدنى تخفيض عن مثيلاتها (٪)</span><input type="number" id="fDm" inputmode="decimal" step="1" placeholder="بلا حد"></label>
+      <label class="field"><span>الترتيب</span><select id="fSort"></select></label>
+    </div>
+    <details class="moref" id="moreF">
+      <summary>فلاتر أكثر</summary>
+      <div class="filters">
+        <label class="field"><span>السنة من</span><input type="number" id="fYear" inputmode="numeric" min="2015" max="2030" placeholder="أي سنة"></label>
+        <label class="field"><span>السنة إلى</span><input type="number" id="fYearTo" inputmode="numeric" min="2015" max="2030" placeholder="أي سنة"></label>
+        <label class="field"><span>السعر من (يورو)</span><input type="number" id="fPriceMin" inputmode="numeric" min="0" step="500" placeholder="بلا حد"></label>
+        <label class="field"><span>كلمات في العنوان</span><input type="search" id="fQ" placeholder="مثلاً tce أو hybrid" dir="auto"></label>
+        <div class="field"><span>ناقل الحركة (واحد أو أكثر)</span><details class="multi" id="dGear"><summary id="sGear">أي ناقل</summary><div class="multi-list" id="lGear"></div></details></div>
+        <label class="field"><span>أول ظهور للإعلان</span><select id="fNew">
+          <option value="">أي تاريخ</option>
+          <option value="1">أمس أو اليوم</option>
+          <option value="3">آخر 3 أيام</option>
+          <option value="7">آخر 7 أيام</option>
+          <option value="14">آخر 14 يوماً</option>
+        </select></label>
+        <label class="field"><span>أي العروض</span><select id="fState"></select></label>
+      </div>
+      <div class="checks">
+        <label><input type="checkbox" id="fNoB2b" checked> أخفِ عروض التجار فقط</label>
+        <label data-m="a"><input type="checkbox" id="fProfit"> الرابحة فقط</label>
+        <label><input type="checkbox" id="fNoWarn"> أخفِ التي عليها تحذير</label>
+      </div>
+    </details>
+    <div class="saved">
+      <span class="lbl">بحوثي:</span>
+      <span id="savedList"></span>
+      <input type="text" id="saveName" placeholder="اسم للبحث" maxlength="30" aria-label="اسم للبحث المحفوظ">
+      <button type="button" class="btn quiet" id="saveBtn">احفظ هذا البحث</button>
+    </div>
+  </section>
+
+  <div class="go">
+    <span id="count" aria-live="polite"></span>
+    <button type="button" class="btn quiet" id="reset">امسح الفلاتر</button>
+    <span id="active"></span>
+  </div>
+
+  <p class="note" id="noteB" hidden>هذه موديلات ليس لها بعد سعر مرجعي في الجزائر، لذلك تُرتب بنسبة انخفاض سعرها عن سعر السيارة الجديدة في أوروبا وليس بالربح. تحقق من سعر الجزائر قبل الشراء.</p>
+  <div class="sheet" id="sheet"><p class="empty">جارٍ تحميل العروض…</p></div>
+  <div class="go"><button type="button" class="btn" id="more" hidden>اعرض 100 عرض آخر</button></div>
+</div>
+
+<script>
+(function () {
+  var BASE = (document.querySelector('meta[name="dz-data-base"]') || {}).content || "";
+  var LS = "dz.site.code", ITER = 150000;
+  var lsGet = function () { try { return localStorage.getItem(LS); } catch (e) { return null; } };
+  var lsSet = function (v) { try { if (v) localStorage.setItem(LS, v); else localStorage.removeItem(LS); } catch (e) {} };
+  var clean = function (s) { return String(s || "").toUpperCase().replace(/[^A-Z0-9]/g, ""); };
+  // the code arrives once in the address (...#k=CODE): kept in this browser and taken out of the address at once
+  var code = null, m = /(?:^#|&)k=([A-Za-z0-9]+)/.exec(location.hash);
+  if (m) {
+    code = clean(m[1]); lsSet(code);
+    var rest = location.hash.slice(1).split("&").filter(function (p) { return p && !/^k=/.test(p); }).join("&");
+    try { history.replaceState(null, "", location.pathname + location.search + (rest ? "#" + rest : "")); } catch (e) {}
+  } else code = clean(lsGet()) || null;
+  var keys = {};
+  function keyFor(salt) {
+    var id = Array.prototype.join.call(salt, ",");
+    if (!keys[id]) keys[id] = crypto.subtle.importKey("raw", new TextEncoder().encode(code), "PBKDF2", false, ["deriveKey"]).then(function (base) {
+      return crypto.subtle.deriveKey({ name: "PBKDF2", hash: "SHA-256", salt: salt, iterations: ITER }, base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+    });
+    return keys[id];
+  }
+  function openFile(name) {
+    return fetch(BASE + name + ".enc", { cache: "no-store" }).then(function (r) {
+      if (!r.ok) throw new Error("status " + r.status);
+      return r.arrayBuffer();
+    }).then(function (ab) {
+      var b = new Uint8Array(ab);
+      if (b.length < 48 || b[0] !== 68 || b[1] !== 90 || b[2] !== 69 || b[3] !== 49) throw new Error("bad file");
+      var salt = b.slice(4, 20), iv = b.slice(20, 32), body = b.slice(32);
+      return keyFor(salt).then(function (key) { return crypto.subtle.decrypt({ name: "AES-GCM", iv: iv }, key, body); }); // a wrong code fails here
+    }).then(function (plain) {
+      return new Response(new Blob([plain]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
+    }).then(function (text) {
+      var d = JSON.parse(text);
+      // the offers file of the site copy carries the header's facts too (they are not in the public page file)
+      if (d && !Array.isArray(d) && Array.isArray(d.rows)) { if (d.info && typeof window.DZ_SET_INFO === "function") window.DZ_SET_INFO(d.info); return d.rows; }
+      return d;
+    });
+  }
+  // the small box that asks for the code (only when the browser holds none, or a wrong one)
+  var box = null, waiting = null;
+  function ask(msg) {
+    if (!box) {
+      box = document.createElement("div");
+      box.setAttribute("dir", "rtl"); box.setAttribute("lang", "ar");
+      box.style.cssText = "position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:16px;background:var(--bg,#f2f4f7);color:var(--ink,#121b25);font-family:var(--font-body,system-ui,sans-serif)";
+      box.innerHTML = '<form style="width:100%;max-width:420px;background:var(--surface,#fff);border:1px solid var(--line,#d8dfe7);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:12px">'
+        + '<h1 style="margin:0;font-size:20px">صفحة خاصة</h1>'
+        + '<p style="margin:0;line-height:1.7;color:var(--muted,#546271)">تُفتح هذه الصفحة بالرمز الذي وصلك. افتح الرابط الذي أُرسل إليك مرة واحدة، أو الصق الرمز هنا.</p>'
+        + '<input id="dzCode" dir="ltr" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text" aria-label="الرمز" placeholder="الرمز" style="font:inherit;font-size:16px;padding:12px;border:1px solid var(--line,#d8dfe7);border-radius:10px;background:var(--bg,#f2f4f7);color:inherit;letter-spacing:.06em">'
+        + '<p id="dzMsg" role="alert" style="margin:0;min-height:1.4em;color:var(--warn,#8a4f00)"></p>'
+        + '<button type="submit" style="font:inherit;font-size:16px;font-weight:600;padding:12px;border:0;border-radius:10px;background:var(--accent,#1257b8);color:var(--accent-ink,#fff);cursor:pointer">افتح</button>'
+        + '</form>';
+      document.body.appendChild(box);
+      box.querySelector("form").addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        var v = clean(box.querySelector("#dzCode").value);
+        if (!v) { box.querySelector("#dzMsg").textContent = "الصق الرمز أولاً."; return; }
+        if (waiting) { var w = waiting; waiting = null; box.querySelector("#dzMsg").textContent = "جارٍ الفتح…"; w(v); }
+      });
+    }
+    box.hidden = false;
+    box.querySelector("#dzMsg").textContent = msg || "";
+    return new Promise(function (resolve) { waiting = resolve; });
+  }
+  var chain = Promise.resolve();
+  function load(name) {
+    var msg = "";
+    function attempt() {
+      var have = code ? Promise.resolve(code) : ask(msg).then(function (v) { code = v; keys = {}; return v; });
+      return have.then(function () { return openFile(name); }).then(function (d) { lsSet(code); if (box) box.hidden = true; return d; }, function (e) {
+        if (e && e.name === "OperationError") { code = null; lsSet(null); keys = {}; msg = "الرمز غير صحيح. الصقه كما وصلك."; return attempt(); }
+        throw e;
+      });
+    }
+    return attempt();
+  }
+  // one file at a time, so that a missing code is asked for once
+  window.DZ_LOAD = function (name) {
+    if (!(window.crypto && crypto.subtle && window.DecompressionStream)) return Promise.reject(new Error("old browser"));
+    var p = chain.then(function () { return load(name); });
+    chain = p.catch(function () {});
+    return p;
+  };
+})();
+</script>
+<script>
+const INFO = {"boardAt":null,"freshAt":null,"pass":null,"pricesNewestAd":null,"total":0,"ranked":0,"fresh":0,"rates":null,"wide":null};
+// (3 Dec 2026) a data file by name: the page beside its files reads "<name>.json"; a host that defines window.DZ_LOAD (the copy on the GitHub
+// site, whose files are encrypted: tools/dz_site_build.mjs) supplies the parsed data itself.
+const getJson = (name) => (typeof window.DZ_LOAD === "function" ? window.DZ_LOAD(name) : fetch(name + ".json").then((r) => { if (!r.ok) throw new Error("status " + r.status); return r.json(); }));
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const fmt = (n) => Math.round(n).toLocaleString("en-US");
+  const MONTHS = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
+  const CC = { ES: "إسبانيا", FR: "فرنسا", DE: "ألمانيا", PL: "بولندا", IT: "إيطاليا", CZ: "التشيك", RO: "رومانيا", SK: "سلوفاكيا", SE: "السويد", BE: "بلجيكا", BG: "بلغاريا",
+    LT: "ليتوانيا", HR: "كرواتيا", LU: "لوكسمبورغ", NL: "هولندا", PT: "البرتغال", AT: "النمسا", DK: "الدنمارك", FI: "فنلندا", EE: "إستونيا", LV: "لاتفيا", SI: "سلوفينيا",
+    HU: "المجر", GR: "اليونان", IE: "أيرلندا", GB: "بريطانيا", CH: "سويسرا", NO: "النرويج", MT: "مالطا", CY: "قبرص" };
+  const FUEL = { petrol: "بنزين", hybrid: "هجين", "plug-in hybrid": "هجين يُشحن", electric: "كهرباء", diesel: "ديزل", lpg: "غاز" };
+  const GEAR = { manual: "يدوي", automatic: "أوتوماتيك" };
+  const PAGE = 100;
+  const FOCUS = new Set(["ES", "FR", "DE", "PL", "LT"]);
+  // qBFit (3 Dec 2026, manager): list B only, ON by default. The largest drops from the new price belong to large and costly cars, whose duty
+  // (121 % above 1800 cc) makes them hopeless for Algeria; every offer that earns anything in list A costs under about 20,000 EUR. The button
+  // keeps petrol and hybrid cars of at most 1800 cc (a known engine size) and electric cars, at 20,000 EUR or less. One tap shows everything.
+  const QUICK = ["qDz", "qP10", "qNew3", "qAlive", "qFocus", "qBFit", "qB25", "qBm10", "qBNoWarn"];
+  // Address hooks (owner and developer): page.html#list=b opens list B directly; #list=b&quick=qB25,qNew3 presses quick buttons;
+  // #more=1 opens "more filters"; #selftest runs the in-page checks of list B and prints ALL PASS (n) at the top.
+  const HASH = (() => { const o = {}; try { for (const kv of location.hash.slice(1).split("&")) { const [k, v] = kv.split("="); if (k) o[k] = v == null ? "1" : decodeURIComponent(v); } } catch {} return o; })();
+  let ALL = [], shown = PAGE, ALLA = [], ALLB = [], mode = "a", dataMsg = "", hiddenSus = 0, widePromise = null;
+  const snaps = {};
+  const SORTS = {
+    a: [["profit", "الأكثر ربحاً بالدينار"], ["pct", "أعلى نسبة ربح"], ["price", "الأقل سعراً"], ["since", "الأحدث ظهوراً"], ["km", "الأقل كيلومترات"], ["new", "الأحدث تسجيلاً"]],
+    b: [["dn", "الأكبر تخفيضاً عن الجديد"], ["dm", "الأرخص عن مثيلاتها"], ["price", "الأقل سعراً"], ["since", "الأحدث ظهوراً"], ["km", "الأقل مسافة"], ["new", "الأحدث تسجيلاً"], ["cost", "الأقل تكلفة حتى الجزائر"]],
+  };
+  const STATES = {
+    a: [["ranked", "المرتبة فقط"], ["all", "الكل: المرتبة والقديمة"], ["check", "القديمة بلا ترتيب فقط"]],
+    b: [["ranked", "الحديثة فقط"], ["all", "الكل"], ["check", "القديمة فقط"]],
+  };
+  const picked = { makes: new Set(), models: new Set(), fuels: new Set(), ccs: new Set(), srcs: new Set(), gears: new Set() };
+  const lists = {}; // key -> { listId, sumId, items: [value, label], empty }
+
+  const when = (iso) => { const d = new Date(iso); if (isNaN(d)) return ""; return d.getDate() + " " + MONTHS[d.getMonth()] + "، " + String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); };
+  const dayOf = (iso) => { const d = new Date(iso + "T12:00:00Z"); return isNaN(d) ? "" : d.getUTCDate() + " " + MONTHS[d.getUTCMonth()]; };
+  // The header's facts. (3 Dec 2026) The copy on the GitHub site starts WITHOUT them (its page file is public: no count, date or rate of the
+  // owner's inside) and receives them with its decrypted data through window.DZ_SET_INFO (tools/dz_site_build.mjs).
+  function headInfo() {
+    $("sub").textContent = !INFO.boardAt ? "من الأكثر ربحاً إلى الأقل." : "من الأكثر ربحاً إلى الأقل. آخر تحديث للترتيب: " + when(INFO.boardAt) + " · " + fmt(INFO.total) + " عرضاً، منها " + fmt(INFO.ranked) + " مرتبة"
+      + (INFO.fresh ? " و" + INFO.fresh + " جديدة" : "") + (INFO.pricesNewestAd ? " · أسعار الجزائر: إعلانات حتى " + dayOf(INFO.pricesNewestAd) : "");
+    $("ratesNote").textContent = INFO.rates
+      ? "التكلفة حتى الجزائر: السعر زائد " + fmt(INFO.rates.freight) + " يورو شحن بسعر الصرف " + INFO.rates.parallel + "، ثم الجمارك بسعر الصرف " + INFO.rates.official + "، ثم رسم ثابت حسب حجم المحرك."
+      : "التكلفة حتى الجزائر: السعر زائد الشحن بسعر الصرف الموازي، ثم الجمارك بسعر الصرف الرسمي، ثم رسم ثابت حسب حجم المحرك.";
+  }
+  headInfo();
+
+  function dzd(v) { const a = Math.abs(v); return (v < 0 ? "−" : "") + (a >= 1e6 ? (a / 1e6).toFixed(2) + " مليون دج" : fmt(a / 1000) + " ألف دج"); }
+  function counts(fn) { const m = new Map(); for (const o of ALL) { const v = fn(o); if (v == null || v === "") continue; m.set(v, (m.get(v) || 0) + 1); } return m; }
+  const bare = (l) => l.replace(/ \(\d[\d,]*\)$/, "");
+
+  // one list of tick boxes: any number of choices; nothing ticked = everything
+  function multi(key, listId, sumId, items, empty) {
+    lists[key] = { listId, sumId, items, empty };
+    const set = picked[key], list = $(listId); list.textContent = "";
+    for (const v of [...set]) if (!items.some(([x]) => x === v)) set.delete(v);
+    const clear = el("button", "mclear", "امسح الاختيار"); clear.type = "button";
+    clear.addEventListener("click", () => { set.clear(); multi(key, listId, sumId, items, empty); changed(key); });
+    list.appendChild(clear);
+    for (const [v, l] of items) {
+      const lab = el("label"), cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = set.has(v);
+      cb.addEventListener("change", () => { if (cb.checked) set.add(v); else set.delete(v); summary(key); changed(key); });
+      lab.appendChild(cb); lab.appendChild(el("span", "bit", l)); list.appendChild(lab);
+    }
+    summary(key);
+  }
+  function summary(key) {
+    const L = lists[key], set = picked[key], names = L.items.filter(([v]) => set.has(v)).map(([, l]) => bare(l));
+    $(L.sumId).textContent = !names.length ? L.empty : names.length <= 3 ? names.join("، ") : names.slice(0, 2).join("، ") + " و" + (names.length - 2) + " أخرى";
+  }
+  function changed(key) { if (key === "makes") modelList(); draw(true); }
+  function modelList() { // the models of the chosen makes; with no make chosen, every model
+    const m = new Map();
+    for (const o of ALL) if (!picked.makes.size || picked.makes.has(o.mk)) { const k = o.mk + "|" + o.md; m.set(k, (m.get(k) || 0) + 1); }
+    const one = picked.makes.size === 1;
+    multi("models", "lModel", "sModel", [...m].sort((x, y) => x[0].localeCompare(y[0])).map(([k, n]) => [k, (one ? k.split("|")[1] : k.replace("|", " ")) + " (" + n + ")"]), "كل الموديلات");
+  }
+  function buildLists() {
+    multi("makes", "lMake", "sMake", [...counts((o) => o.mk)].sort((x, y) => x[0].localeCompare(y[0])).map(([v, n]) => [v, v + " (" + n + ")"]), "كل الماركات");
+    modelList();
+    multi("ccs", "lCc", "sCc", [...counts((o) => o.c)].sort((x, y) => y[1] - x[1]).map(([v, n]) => [v, (CC[v] || v) + " (" + n + ")"]), "كل البلدان");
+    multi("srcs", "lSrc", "sSrc", [...counts((o) => o.s)].sort((x, y) => y[1] - x[1]).map(([v, n]) => [v, v + " (" + n + ")"]), "كل المواقع");
+    multi("fuels", "lFuel", "sFuel", [...counts((o) => o.f)].sort((x, y) => y[1] - x[1]).map(([v, n]) => [v, (FUEL[v] || v) + " (" + n + ")"]), "كل أنواع الوقود");
+    multi("gears", "lGear", "sGear", [...counts((o) => o.g || "none")].sort((x, y) => y[1] - x[1]).map(([v, n]) => [v, (GEAR[v] || "غير مذكور") + " (" + n + ")"]), "أي ناقل");
+  }
+
+  // ---- list B pure helpers (also run by #selftest) ----
+  const LRM = String.fromCharCode(8206);
+  const pctDown = (v) => LRM + (v >= 0 ? "−" : "+") + Math.abs(v).toFixed(1) + "%" + LRM; // v = percent BELOW the reference; negative = dearer
+  const mdz = (v) => (v / 1e6).toFixed(2) + " م.د";
+  const isWarnB = (o) => !!o.sus; // for hiding, only a suspiciously low price counts (net and ccq stay visible chips)
+  const SORT_B = {
+    dn: (a, b) => b.dn - a.dn || b.dm - a.dm, dm: (a, b) => (b.dm ?? -1e9) - (a.dm ?? -1e9) || b.dn - a.dn, price: (a, b) => a.p - b.p || b.dn - a.dn,
+    since: (a, b) => b._seen - a._seen || b.dn - a.dn, km: (a, b) => (a.km ?? 9e9) - (b.km ?? 9e9) || b.dn - a.dn,
+    new: (a, b) => (b.y * 12 + (b.mo || 0)) - (a.y * 12 + (a.mo || 0)) || b.dn - a.dn, cost: (a, b) => (a.cost ?? 9e15) - (b.cost ?? 9e15) || b.dn - a.dn,
+  };
+  // returns { list, hidden } : the offers that pass every filter (sorted), and how many were hidden only by the suspicious-price rule
+  function filterB(items, s, now) {
+    const cut = s.days ? now - s.days * 864e5 : 0, cut3 = s.qNew3 ? now - 3 * 864e5 : 0, curY = new Date(now).getFullYear();
+    const has = (k, v) => !s[k].length || s[k].includes(v);
+    const words = s.q ? s.q.split(/\s+/) : [];
+    let hidden = 0;
+    const list = items.filter((o) => {
+      if (s.st === "ranked" && o.old) return false;
+      if (s.st === "check" && !o.old) return false;
+      if (!has("makes", o.mk) || !has("models", o.mk + "|" + o.md) || !has("fuels", o.f) || !has("ccs", o.c) || !has("srcs", o.s) || !has("gears", o.g || "none")) return false;
+      if (s.yFrom != null && !(o.y >= s.yFrom)) return false;
+      if (s.yTo != null && !(o.y <= s.yTo)) return false;
+      if (s.km != null && !(o.km <= s.km)) return false;
+      if (s.pMin != null && !(o.p >= s.pMin)) return false;
+      if (s.pMax != null && !(o.p <= s.pMax)) return false;
+      if (s.dn != null && !(o.dn >= s.dn)) return false;
+      if (s.dm != null && !(o.dm >= s.dm)) return false;
+      if (words.length && !words.every((w) => o._t.includes(w))) return false;
+      if (cut && !(o._seen >= cut)) return false;
+      if (s.noB2b && o.b2b) return false;
+      if (s.qDz && !(o.f === "petrol" && o.y >= curY - 2)) return false;
+      if (s.qBFit && !((o.f === "electric" || (o.cc > 0 && o.cc <= 1800)) && o.p <= 20000)) return false;
+      if (s.qB25 && !(o.dn >= 25)) return false;
+      if (s.qBm10 && !(o.dm >= 10)) return false;
+      if (cut3 && !(o._seen >= cut3)) return false;
+      if (s.qFocus && !FOCUS.has(o.c)) return false;
+      if ((s.noWarn || s.qBNoWarn) && isWarnB(o)) { hidden++; return false; }
+      return true;
+    }).sort(SORT_B[s.sort] || SORT_B.dn);
+    return { list, hidden };
+  }
+
+  const num = (id) => { const v = $(id).value.trim(); if (v === "") return null; const n = Number(v); return Number.isFinite(n) ? n : null; };
+  const pressed = (id) => $(id).getAttribute("aria-pressed") === "true";
+  function state() {
+    const s = { yFrom: num("fYear"), yTo: num("fYearTo"), km: num("fKm"), pMin: num("fPriceMin"), pMax: num("fPrice"), pct: num("fPct"), q: $("fQ").value.trim().toLowerCase(),
+      dn: num("fDn"), dm: num("fDm"), list: mode, days: Number($("fNew").value) || 0, st: $("fState").value, sort: $("fSort").value, noB2b: $("fNoB2b").checked, profit: $("fProfit").checked, noWarn: $("fNoWarn").checked };
+    for (const k of Object.keys(picked)) s[k] = [...picked[k]];
+    for (const id of QUICK) s[id] = pressed(id);
+    return s;
+  }
+  function setState(s) {
+    for (const k of Object.keys(picked)) { picked[k].clear(); for (const v of s[k] || []) picked[k].add(v); }
+    const put = (id, v) => { $(id).value = v == null ? "" : String(v); };
+    put("fYear", s.yFrom); put("fYearTo", s.yTo); put("fKm", s.km); put("fPriceMin", s.pMin); put("fPrice", s.pMax); put("fPct", s.pct);
+    $("fQ").value = s.q || ""; $("fNew").value = s.days ? String(s.days) : ""; $("fState").value = s.st || "ranked"; $("fSort").value = s.sort || SORTS[mode][0][0];
+    put("fDn", s.dn); put("fDm", s.dm);
+    $("fNoB2b").checked = s.noB2b !== false; $("fProfit").checked = !!s.profit; $("fNoWarn").checked = s.noWarn == null ? mode === "b" : !!s.noWarn; // list B: hiding suspicious prices is ON by default
+    for (const id of QUICK) $(id).setAttribute("aria-pressed", (id === "qBFit" && s[id] == null ? mode === "b" : s[id]) ? "true" : "false"); // qBFit: ON by default in list B
+    buildLists(); draw(true);
+  }
+  function fillSelect(id, opts) { const sel = $(id); sel.textContent = ""; for (const [v, l] of opts) { const o = el("option", "", l); o.value = v; sel.appendChild(o); } }
+  const QTEXT = { a: { qNew3: "ظهرت في آخر 3 أيام" }, b: { qNew3: "جديدة منذ 3 أيام" } };
+  function applyMode() {
+    for (const e of document.querySelectorAll("[data-m]")) e.hidden = e.dataset.m !== mode;
+    fillSelect("fSort", SORTS[mode]); fillSelect("fState", STATES[mode]);
+    $("qNew3").textContent = QTEXT[mode].qNew3;
+    $("noteB").hidden = mode !== "b"; $("intro").hidden = mode !== "b" ? false : true;
+    $("segA").setAttribute("aria-pressed", mode === "a" ? "true" : "false"); $("segB").setAttribute("aria-pressed", mode === "b" ? "true" : "false");
+    $("fNoWarn").parentNode.lastChild.textContent = mode === "b" ? " إخفاء العروض التي عليها تحذير (سعر مشكوك)" : " أخفِ التي عليها تحذير";
+    ALL = mode === "b" ? ALLB : ALLA;
+    $("sub").textContent = mode === "b"
+      ? "كل الموديلات مرتبة بنسبة انخفاض السعر عن سعر الجديد في أوروبا." + (INFO.wide && INFO.wide.at ? " آخر تحديث: " + when(INFO.wide.at) + " · " + fmt(INFO.wide.total) + " عرضاً من " + fmt(INFO.wide.models) + " موديلاً" : "")
+      : SUB_A;
+    const old = $("sub").querySelector(".sample"); if (old) old.remove();
+    if (mode === "b" && INFO.wide && INFO.wide.sample) $("sub").appendChild(el("span", "sample", "بيانات تجريبية"));
+  }
+  function loadWide() {
+    if (widePromise) return widePromise;
+    widePromise = getJson("wide").then((d) => {
+      if (!Array.isArray(d) || !d.length) throw new Error("empty");
+      ALLB = d.filter((o) => o && typeof o.dn === "number" && typeof o.nw === "number" && typeof o.p === "number");
+      for (const o of ALLB) { o._t = String(o.t || "").toLowerCase(); o._seen = Date.parse(o.seen) || 0; }
+      if (!ALLB.length) throw new Error("empty");
+    }).catch(() => { ALLB = []; widePromise = null; dataMsg = "ملف القائمة الثانية غير موجود أو فارغ بعد. أعد المحاولة لاحقاً."; });
+    return widePromise;
+  }
+  async function switchTo(m, keepState) {
+    if (m === "b" && !INFO.wide) m = "a";
+    if (m === mode && !keepState) return;
+    snaps[mode] = state();
+    mode = m; dataMsg = "";
+    try { localStorage.setItem("dzOffersList", mode); } catch {}
+    if (mode === "b" && !ALLB.length) { applyMode(); setState({}); $("sheet").textContent = ""; $("sheet").appendChild(el("p", "empty", "جارٍ تحميل القائمة الثانية…")); await loadWide(); }
+    applyMode(); setState(snaps[mode] || {});
+  }
+  let SUB_A = $("sub").textContent;
+  // the site copy hands over the header's facts once its data is open (see headInfo)
+  window.DZ_SET_INFO = (i) => { if (!i || typeof i !== "object") return; Object.assign(INFO, i); headInfo(); SUB_A = $("sub").textContent; };
+
+  const SORT = {
+    profit: (a, b) => b.profit - a.profit, pct: (a, b) => b.pct - a.pct || b.profit - a.profit, price: (a, b) => a.p - b.p || b.profit - a.profit,
+    since: (a, b) => b._seen - a._seen || b.profit - a.profit, km: (a, b) => (a.km ?? 9e9) - (b.km ?? 9e9) || b.profit - a.profit,
+    new: (a, b) => (b.y * 12 + (b.mo || 0)) - (a.y * 12 + (a.mo || 0)) || b.profit - a.profit,
+  };
+  function matches(s) {
+    const days = Math.max(s.days || 0, 0), cut = days ? Date.now() - days * 864e5 : 0, cut3 = s.qNew3 ? Date.now() - 3 * 864e5 : 0;
+    const has = (k, v) => !s[k].length || s[k].includes(v);
+    const words = s.q ? s.q.split(/\s+/) : [];
+    return ALL.filter((o) => {
+      if (s.st === "ranked" && !(o.rk > 0)) return false;
+      if (s.st === "check" && o.rk > 0) return false;
+      if (!has("makes", o.mk) || !has("models", o.mk + "|" + o.md) || !has("fuels", o.f) || !has("ccs", o.c) || !has("srcs", o.s) || !has("gears", o.g || "none")) return false;
+      if (s.yFrom != null && !(o.y >= s.yFrom)) return false;
+      if (s.yTo != null && !(o.y <= s.yTo)) return false;
+      if (s.km != null && !(o.km <= s.km)) return false;
+      if (s.pMin != null && !(o.p >= s.pMin)) return false;
+      if (s.pMax != null && !(o.p <= s.pMax)) return false;
+      if (s.pct != null && !(o.pct >= s.pct)) return false;
+      if (s.profit && !(o.profit > 0)) return false;
+      if (words.length && !words.every((w) => o._t.includes(w))) return false;
+      if (cut && !(o._seen >= cut)) return false;
+      if (s.noB2b && o.b2b) return false;
+      if (s.noWarn && (o.old || o.sus || o.ccq || o.b2b)) return false;
+      if (s.qDz && o.f !== "petrol") return false;           // every offer here is already under 3 years at its arrival
+      if (s.qP10 && !(o.pct >= 10)) return false;
+      if (cut3 && !(o._seen >= cut3)) return false;
+      if (s.qAlive && o.ok !== 1) return false;
+      if (s.qFocus && !FOCUS.has(o.c)) return false;
+      return true;
+    }).sort(SORT[s.sort] || SORT.profit);
+  }
+
+  function row(o) {
+    const r = el("div", "row"), rail = el("div", "rail");
+    rail.appendChild(el("div", "rank", o.rk > 0 ? "الترتيب " + o.rk : "بلا ترتيب"));
+    rail.appendChild(el("div", "price" + (o.pct >= 10 ? " good" : o.pct < 0 ? " neg" : ""), (o.pct >= 0 ? "+" : "−") + Math.abs(o.pct).toFixed(1) + "%"));
+    rail.appendChild(el("div", "meta", (o.profit >= 0 ? "ربح " : "خسارة ") + dzd(Math.abs(o.profit))));
+    r.appendChild(rail);
+    const c = el("div");
+    c.appendChild(el("div", "title", o.t || (o.mk + " " + o.md)));
+    const meta = el("div", "meta");
+    const bit = (t) => { if (t) meta.appendChild(el("span", "bit", t)); };
+    bit(fmt(o.p) + " يورو");
+    bit(o.mo ? MONTHS[o.mo - 1] + " " + o.y : String(o.y));
+    bit(o.km != null ? fmt(o.km) + " كم" : "");
+    bit(FUEL[o.f] || o.f || "");
+    bit(GEAR[o.g] || "");
+    bit(o.cc ? fmt(o.cc) + " سم3" : "");
+    bit(o.hp ? o.hp + " حصاناً" : "");
+    bit((CC[o.c] || o.c || "") + (o.city ? "، " + o.city : ""));
+    c.appendChild(meta);
+    const chips = el("div", "chips");
+    const chip = (cls, t) => chips.appendChild(el("span", "chip " + cls, t));
+    if (o.nw) chip("fresh", "جديد منذ آخر تحديث");
+    if (o.ok === 1) chip("good", "مفحوص: الإعلان حيّ");
+    if (o.old) chip("warn", "قديم: تأكد أنه ما زال معروضاً");
+    if (o.sus) chip("warn", "سعر منخفض جداً: احذر");
+    if (o.ccq) chip("warn", "حجم المحرك غير مؤكد");
+    if (o.b2b) chip("warn", "للتجار فقط");
+    if (o.net) chip("plain", "السعر بدون ضريبة");
+    if (o.dzt) chip("plain", "سعر الجزائر من إعلانات قليلة");
+    if (o.agy) chip("plain", "السنة فقط: تحقق من شهر التسجيل");
+    if (o.ccf) chip("plain", "حجم المحرك تقديري");
+    if (o.dup > 1) chip("plain", "معروضة في " + o.dup + " مواقع");
+    if (chips.childNodes.length) c.appendChild(chips);
+    const more = el("div", "meta");
+    more.appendChild(el("span", "bit", "التكلفة حتى الجزائر " + fmt(o.cost) + " دج"));
+    more.appendChild(el("span", "bit", "سعر البيع المتوقع " + fmt(o.dz) + " دج"));
+    if (o._seen) more.appendChild(el("span", "bit", "أول ظهور " + when(new Date(o._seen).toISOString())));
+    c.appendChild(more);
+    if (o.u) {
+      const links = el("div", "links"), a = el("a", "", "افتح الإعلان في " + (o.s || "موقعه"));
+      a.href = o.u; a.target = "_blank"; a.rel = "noopener noreferrer"; links.appendChild(a); c.appendChild(links);
+    }
+    r.appendChild(c);
+    return r;
+  }
+
+  function rowB(o) {
+    const r = el("div", "row"), rail = el("div", "rail");
+    rail.appendChild(el("div", "price" + (o.dn >= 20 ? " good" : o.dn < 0 ? " neg" : ""), pctDown(o.dn)));
+    rail.appendChild(el("div", "rank", "عن سعر الجديد"));
+    const nwl = el("div", "meta", "الجديد ≈ " + String.fromCharCode(8294) + fmt(o.nw) + " €" + String.fromCharCode(8297)); if (o.nwn) nwl.title = "من " + o.nwn + " عرضاً لسيارات جديدة";
+    rail.appendChild(nwl);
+    if (o.nwq === "y") rail.appendChild(el("div", "small", "تقريبي"));
+    r.appendChild(rail);
+    const c = el("div");
+    c.appendChild(el("div", "title", o.t || (o.mk + " " + o.md)));
+    const meta = el("div", "meta");
+    const bit = (t) => { if (t) meta.appendChild(el("span", "bit", t)); };
+    bit(fmt(o.p) + " يورو");
+    bit(o.mo ? MONTHS[o.mo - 1] + " " + o.y : String(o.y));
+    bit(o.km != null ? fmt(o.km) + " كم" : "");
+    bit(FUEL[o.f] || o.f || "");
+    bit(GEAR[o.g] || "");
+    bit(o.cc ? fmt(o.cc) + " سم3" : "");
+    bit(o.hp ? o.hp + " حصاناً" : "");
+    bit((CC[o.c] || o.c || "") + (o.city ? "، " + o.city : ""));
+    c.appendChild(meta);
+    const chips = el("div", "chips");
+    const chip = (cls, t) => chips.appendChild(el("span", "chip " + cls, t));
+    if (typeof o.dm === "number") chip(o.dm >= 0 ? "good" : "plain", o.dm >= 0 ? pctDown(o.dm) + " عن مثيلاتها" : LRM + "+" + Math.abs(o.dm).toFixed(1) + "%" + LRM + " فوق مثيلاتها");
+    if (typeof o.cost === "number") chip("plain", "التكلفة حتى الجزائر ≈ " + mdz(o.cost));
+    if (typeof o.be === "number") chip("plain", "تربح إن كان سعرها في الجزائر فوق " + mdz(o.be)); // be = the Algerian ASKING price above which it earns (the sale is assumed 5 % under the asking price)
+    if (o.sus) chip("warn", "سعر مشكوك");
+    if (o.ccq) chip("warn", "محرك مقدر");
+    if (o.net) chip("warn", "بدون ضريبة");
+    if (o.b2b) chip("warn", "للتجار فقط");
+    if (o.old) chip("warn", "قديم");
+    if (chips.childNodes.length) c.appendChild(chips);
+    const more = el("div", "meta");
+    if (o._seen) more.appendChild(el("span", "bit", "أول ظهور " + when(new Date(o._seen).toISOString())));
+    if (o.s) more.appendChild(el("span", "bit", o.s));
+    c.appendChild(more);
+    if (o.u) {
+      const links = el("div", "links"), a = el("a", "", "افتح الإعلان في " + (o.s || "موقعه"));
+      a.href = o.u; a.target = "_blank"; a.rel = "noopener noreferrer"; links.appendChild(a); c.appendChild(links);
+    }
+    r.appendChild(c);
+    return r;
+  }
+
+  // ---- #selftest: in-page checks of the list B helpers, printed at the top as ALL PASS (n) ----
+  if (HASH.selftest) {
+    const out = []; let n = 0, bad = 0;
+    const ok = (c, m) => { n++; if (!c) { bad++; out.push("FAIL " + m); } };
+    const T = Date.parse("2026-12-03T12:00:00Z"), day = 864e5;
+    const mk = (id, x) => Object.assign({ id, t: "T" + id, mk: "Kia", md: "Ceed", y: 2024, km: 10000, f: "petrol", p: 10000, c: "ES", s: "S", nw: 20000, dn: 50, dm: 5, _t: ("t" + id), _seen: T - day }, x);
+    const items = [mk(1, { dn: 31.5, dm: 9.2, cost: 5e6 }), mk(2, { dn: 40, dm: -4.1, sus: 1, p: 5000 }), mk(3, { dn: 10, dm: 20, old: 1, _seen: T - 20 * day }), mk(4, { dn: 25, dm: 0, f: "hybrid", cost: 4e6, net: 1 }), mk(5, { dn: -3, dm: 1, y: 2021, b2b: 1 })];
+    const S = (o) => Object.assign({ makes: [], models: [], fuels: [], ccs: [], srcs: [], gears: [], noB2b: true, noWarn: false, st: "ranked", sort: "dn" }, o || {});
+    const ids = (o) => filterB(items, S(o), T).list.map((x) => x.id).join(",");
+    const chk = (o, want, m) => ok(ids(o) === want, m + " expected " + want + " got " + ids(o));
+    ok(pctDown(31.5) === LRM + "−31.5%" + LRM, "pctDown below");
+    ok(pctDown(-4.1) === LRM + "+4.1%" + LRM, "pctDown dearer");
+    ok(mdz(5120000) === "5.12 م.د" && mdz(5386000) === "5.39 م.د", "mdz");
+    chk({}, "2,1,4", "default");
+    chk({ noWarn: true }, "1,4", "noWarn hides only sus");
+    ok(filterB(items, S({ noWarn: true }), T).hidden === 1, "hidden count");
+    chk({ qBNoWarn: true }, "1,4", "quick no warn keeps net");
+    chk({ st: "check" }, "3", "old only");
+    chk({ st: "all", noB2b: false }, "2,1,4,3,5", "all incl b2b");
+    chk({ sort: "dm" }, "1,4,2", "sort dm");
+    chk({ sort: "cost" }, "4,1,2", "cost sort, no cost last");
+    chk({ sort: "price" }, "2,1,4", "price sort");
+    chk({ qB25: true }, "2,1,4", "qB25");
+    chk({ qBFit: true }, "", "qBFit: no engine size known, nothing passes");
+    ok(filterB([mk(7, { cc: 1199 }), mk(8, { cc: 1998 }), mk(9, { cc: 999, p: 21000 }), mk(10, { f: "electric" })], S({ qBFit: true }), T).list.map((x) => x.id).join(",") === "7,10", "qBFit: at most 1800 cc or electric, at most 20,000 EUR");
+    chk({ qBm10: true }, "", "qBm10 recent"); chk({ qBm10: true, st: "all" }, "3", "qBm10 all");
+    chk({ dn: 30 }, "2,1", "min dn");
+    chk({ dm: 0 }, "1,4", "min dm");
+    chk({ qDz: true }, "2,1", "qDz petrol and young");
+    chk({ fuels: ["hybrid"] }, "4", "fuel pick");
+    chk({ qNew3: true, st: "all" }, "2,1,4", "since 3 days");
+    chk({ q: "t4" }, "4", "words");
+    out.unshift(bad ? "FAILED " + bad + " of " + n : "ALL PASS (" + n + ")");
+    const pre = $("selftest"); pre.hidden = false; pre.textContent = out.join("\n");
+  }
+
+  let current = [];
+  function draw(resetPage) {
+    const sheet = $("sheet");
+    if (!ALL.length) { if (mode === "b" && dataMsg) { sheet.textContent = ""; sheet.appendChild(el("p", "empty", dataMsg)); $("count").textContent = ""; $("more").hidden = true; } return; }
+    if (resetPage) shown = PAGE;
+    hiddenSus = 0;
+    if (mode === "b") { const r = filterB(ALL, state(), Date.now()); current = r.list; hiddenSus = r.hidden; } else current = matches(state());
+    sheet.textContent = "";
+    if (!current.length) sheet.appendChild(el("p", "empty", "لا عروض بهذه الفلاتر. جرّب «الكل: المرتبة والقديمة» أو امسح الفلاتر."));
+    for (const o of current.slice(0, shown)) sheet.appendChild(mode === "b" ? rowB(o) : row(o));
+    $("count").textContent = fmt(current.length) + " عرضاً من " + fmt(ALL.length) + (current.length > shown ? " · المعروض الآن أول " + shown : "") + (hiddenSus ? " · أُخفي " + fmt(hiddenSus) + " عرضاً بسعر مشكوك" : "");
+    const act = [];
+    for (const k of ["makes", "models", "ccs", "srcs", "fuels", "gears"]) if (picked[k].size) act.push($(lists[k].sumId).textContent);
+    for (const id of QUICK) if (pressed(id) && !$(id).hidden) act.push($(id).textContent);
+    $("active").textContent = act.length ? "المختار: " + act.join(" · ") : "";
+    $("more").hidden = current.length <= shown;
+  }
+
+  // saved searches: this browser only
+  const KEY = "dzOffersSaved";
+  const readSaved = () => { try { const v = JSON.parse(localStorage.getItem(KEY) || "[]"); return Array.isArray(v) ? v : []; } catch { return []; } };
+  const writeSaved = (v) => { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch {} };
+  function drawSaved() {
+    const box = $("savedList"); box.textContent = "";
+    const list = readSaved();
+    if (!list.length) box.appendChild(el("span", "lbl", "لا بحوث محفوظة بعد"));
+    list.forEach((it, i) => {
+      const p = el("span", "pill"), go = el("button", "", it.name), x = el("button", "x", "×");
+      go.type = "button"; x.type = "button"; x.setAttribute("aria-label", "احذف البحث " + it.name);
+      go.addEventListener("click", () => { const t = it.s && it.s.list === "b" ? "b" : "a"; if (t !== mode) { switchTo(t, false).then(() => setState(it.s || {})); } else setState(it.s || {}); });
+      x.addEventListener("click", () => { const l = readSaved(); l.splice(i, 1); writeSaved(l); drawSaved(); });
+      p.appendChild(go); p.appendChild(x); box.appendChild(p);
+    });
+  }
+  $("saveBtn").addEventListener("click", () => {
+    const name = $("saveName").value.trim() || "بحث " + (readSaved().length + 1);
+    const l = readSaved().filter((it) => it.name !== name); l.push({ name, s: state() }); writeSaved(l.slice(-12)); $("saveName").value = ""; drawSaved();
+  });
+
+  function start(data) {
+    ALLA = ALL = data.filter((o) => o && typeof o.profit === "number" && typeof o.pct === "number" && typeof o.p === "number");
+    for (const o of ALL) { o._t = String(o.t || "").toLowerCase(); o._seen = Date.parse(o.found || o.seen) || 0; }
+    buildLists();
+    for (const id of ["fNew", "fState", "fSort", "fNoB2b", "fProfit", "fNoWarn"]) $(id).addEventListener("change", () => draw(true));
+    for (const id of ["fYear", "fYearTo", "fKm", "fPriceMin", "fPrice", "fPct", "fDn", "fDm", "fQ"]) $(id).addEventListener("input", () => draw(true));
+    for (const id of QUICK) $(id).addEventListener("click", () => { $(id).setAttribute("aria-pressed", pressed(id) ? "false" : "true"); draw(true); });
+    $("reset").addEventListener("click", () => setState({}));
+    $("more").addEventListener("click", () => { shown += PAGE; draw(false); });
+    document.addEventListener("click", (e) => { for (const d of document.querySelectorAll("details.multi[open]")) if (!d.contains(e.target)) d.open = false; });
+    try { if (window.matchMedia("(min-width: 48rem)").matches) $("moreF").open = true; } catch {}
+    drawSaved(); applyMode(); draw(true);
+    if (INFO.wide) {
+      $("seg").hidden = false;
+      $("segA").addEventListener("click", () => switchTo("a"));
+      $("segB").addEventListener("click", () => switchTo("b"));
+      let want = HASH.list === "b" ? "b" : HASH.list === "a" ? "a" : "";
+      if (!want) { try { want = localStorage.getItem("dzOffersList") === "b" ? "b" : "a"; } catch { want = "a"; } }
+      const after = () => {
+        if (HASH.more) $("moreF").open = true;
+        if (HASH.quick) { for (const id of HASH.quick.split(",")) if ($(id) && !$(id).hidden) $(id).setAttribute("aria-pressed", "true"); draw(true); }
+      };
+      if (want === "b") switchTo("b").then(after); else after();
+    }
+  }
+  getJson("offers").then(start)
+    .catch(() => { const s = $("sheet"); s.textContent = ""; s.appendChild(el("p", "empty", "تعذر تحميل العروض. أعد فتح الصفحة، وإن تكرر ذلك أخبرني.")); });
+})();
+</script>
+
+</body>
+</html>
