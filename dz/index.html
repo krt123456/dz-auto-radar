@@ -544,10 +544,10 @@ const getJson = (name) => (typeof window.DZ_LOAD === "function" ? window.DZ_LOAD
     if (o.nw) chip("fresh", "جديد منذ آخر تحديث");
     if (o.ok === 1) chip("good", "مفحوص: الإعلان حيّ");
     if (o.old) chip("warn", "قديم: تأكد أنه ما زال معروضاً");
-    if (o.sus) chip("warn", "سعر منخفض جداً: احذر");
+    if (o.usm) chip("warn", "مستوردة: موديل لا يباع جديداً في أوروبا"); else if (o.sus) chip("warn", "سعر منخفض جداً: احذر");
     if (o.ccq) chip("warn", "حجم المحرك غير مؤكد");
     if (o.b2b) chip("warn", "للتجار فقط");
-    if (o.net) chip("plain", "السعر بدون ضريبة");
+    vatChips(o, chip, "plain");
     if (o.dzt) chip("plain", "سعر الجزائر من إعلانات قليلة");
     if (o.agy) chip("plain", "السنة فقط: تحقق من شهر التسجيل");
     if (o.ccf) chip("plain", "حجم المحرك تقديري");
@@ -564,6 +564,16 @@ const getJson = (name) => (typeof window.DZ_LOAD === "function" ? window.DZ_LOAD
     }
     r.appendChild(c);
     return r;
+  }
+
+  // 6 Dec 2026 (owner: rank by the price without the export VAT; check the best offers ad by ad): the VAT and check chips of both lists.
+  // pv = the advertised price when p is the export price (VAT taken off at the rate vr); vm = margin scheme; chk = the ad page was read then.
+  function vatChips(o, chip, netCls) {
+    if (o.pv) chip("good", "سعر التصدير بدون ضريبة" + (o.vr ? " " + o.vr + "%" : "") + "، المعلن مع الضريبة " + String.fromCharCode(8294) + fmt(o.pv) + " €" + String.fromCharCode(8297));
+    else if (o.net) chip(netCls, "السعر بدون ضريبة");
+    else if (o.vm) chip("plain", "نظام الهامش: الضريبة لا تسترجع");
+    if (o.chk) chip("good", "فُتح الإعلان وتأكدنا منه " + when(o.chk));
+    else if (/^https:\/\/rd\.clk\.thribee\.com\//.test(String(o.u || ""))) chip("plain", "من تروفيت: لا يمكن فتحه للتأكد");
   }
 
   function rowB(o) {
@@ -592,9 +602,9 @@ const getJson = (name) => (typeof window.DZ_LOAD === "function" ? window.DZ_LOAD
     if (typeof o.dm === "number") chip(o.dm >= 0 ? "good" : "plain", o.dm >= 0 ? pctDown(o.dm) + " عن مثيلاتها" : LRM + "+" + Math.abs(o.dm).toFixed(1) + "%" + LRM + " فوق مثيلاتها");
     if (typeof o.cost === "number") chip("plain", "التكلفة حتى الجزائر ≈ " + mdz(o.cost));
     if (typeof o.be === "number") chip("plain", "تربح إن كان سعرها في الجزائر فوق " + mdz(o.be)); // be = the Algerian ASKING price above which it earns (the sale is assumed 5 % under the asking price)
-    if (o.sus) chip("warn", "سعر مشكوك");
+    if (o.usm) chip("warn", "مستوردة من خارج أوروبا"); else if (o.sus) chip("warn", "سعر مشكوك");
     if (o.ccq) chip("warn", "محرك مقدر");
-    if (o.net) chip("warn", "بدون ضريبة");
+    vatChips(o, chip, "warn");
     if (o.b2b) chip("warn", "للتجار فقط");
     if (o.old) chip("warn", "قديم");
     if (chips.childNodes.length) c.appendChild(chips);
