@@ -304,6 +304,8 @@ const getJson = (name) => (typeof window.DZ_LOAD === "function" ? window.DZ_LOAD
   const $ = (id) => document.getElementById(id);
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const fmt = (n) => Math.round(n).toLocaleString("en-US");
+  // 6 Dec 2026: a dealer's fleet of identical cars (same site, title, year, price within 1 %) is one row: fl cars, mileage range flkm
+  const fleetText = (o) => "واحدة من " + o.fl + " سيارات مماثلة بنفس السعر في الموقع نفسه" + (Array.isArray(o.flkm) && o.flkm.length === 2 ? "، العداد من " + String.fromCharCode(8294) + fmt(o.flkm[0]) + String.fromCharCode(8297) + " إلى " + String.fromCharCode(8294) + fmt(o.flkm[1]) + " كم" + String.fromCharCode(8297) : "");
   const MONTHS = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
   const CC = { ES: "إسبانيا", FR: "فرنسا", DE: "ألمانيا", PL: "بولندا", IT: "إيطاليا", CZ: "التشيك", RO: "رومانيا", SK: "سلوفاكيا", SE: "السويد", BE: "بلجيكا", BG: "بلغاريا",
     LT: "ليتوانيا", HR: "كرواتيا", LU: "لوكسمبورغ", NL: "هولندا", PT: "البرتغال", AT: "النمسا", DK: "الدنمارك", FI: "فنلندا", EE: "إستونيا", LV: "لاتفيا", SI: "سلوفينيا",
@@ -323,7 +325,7 @@ const getJson = (name) => (typeof window.DZ_LOAD === "function" ? window.DZ_LOAD
   const snaps = {};
   const SORTS = {
     a: [["profit", "الأكثر ربحاً بالدينار"], ["pct", "أعلى نسبة ربح"], ["price", "الأقل سعراً"], ["since", "الأحدث ظهوراً"], ["km", "الأقل كيلومترات"], ["new", "الأحدث تسجيلاً"]],
-    b: [["dn", "الأكبر تخفيضاً عن الجديد"], ["dm", "الأرخص عن مثيلاتها"], ["price", "الأقل سعراً"], ["since", "الأحدث ظهوراً"], ["km", "الأقل مسافة"], ["new", "الأحدث تسجيلاً"], ["cost", "الأقل تكلفة حتى الجزائر"]],
+    b: [["dn", "الأكبر تخفيضاً عن الجديد"], ["dm", "الأرخص عن مثيلاتها"], ["dk", "الأرخص عن مثيلاتها بنفس العمر والعداد"], ["price", "الأقل سعراً"], ["since", "الأحدث ظهوراً"], ["km", "الأقل مسافة"], ["new", "الأحدث تسجيلاً"], ["cost", "الأقل تكلفة حتى الجزائر"]],
   };
   const STATES = {
     a: [["ranked", "المرتبة فقط"], ["all", "الكل: المرتبة والقديمة"], ["check", "القديمة بلا ترتيب فقط"]],
@@ -392,7 +394,7 @@ const getJson = (name) => (typeof window.DZ_LOAD === "function" ? window.DZ_LOAD
   const mdz = (v) => (v / 1e6).toFixed(2) + " م.د";
   const isWarnB = (o) => !!o.sus; // for hiding, only a suspiciously low price counts (net and ccq stay visible chips)
   const SORT_B = {
-    dn: (a, b) => b.dn - a.dn || b.dm - a.dm, dm: (a, b) => (b.dm ?? -1e9) - (a.dm ?? -1e9) || b.dn - a.dn, price: (a, b) => a.p - b.p || b.dn - a.dn,
+    dn: (a, b) => b.dn - a.dn || b.dm - a.dm, dm: (a, b) => (b.dm ?? -1e9) - (a.dm ?? -1e9) || b.dn - a.dn, dk: (a, b) => (b.dk ?? -1e9) - (a.dk ?? -1e9) || b.dn - a.dn, // 6 Dec 2026: dk = below the peers of the same year and mileage (tools/dz_wide.mjs) price: (a, b) => a.p - b.p || b.dn - a.dn,
     since: (a, b) => b._seen - a._seen || b.dn - a.dn, km: (a, b) => (a.km ?? 9e9) - (b.km ?? 9e9) || b.dn - a.dn,
     new: (a, b) => (b.y * 12 + (b.mo || 0)) - (a.y * 12 + (a.mo || 0)) || b.dn - a.dn, cost: (a, b) => (a.cost ?? 9e15) - (b.cost ?? 9e15) || b.dn - a.dn,
   };
@@ -552,6 +554,7 @@ const getJson = (name) => (typeof window.DZ_LOAD === "function" ? window.DZ_LOAD
     if (o.agy) chip("plain", "السنة فقط: تحقق من شهر التسجيل");
     if (o.ccf) chip("plain", "حجم المحرك تقديري");
     if (o.dup > 1) chip("plain", "معروضة في " + o.dup + " مواقع");
+    if (o.fl > 1) chip("plain", fleetText(o)); // 6 Dec 2026: one row for a dealer's fleet of identical cars (tools/dz_fleet.mjs)
     if (chips.childNodes.length) c.appendChild(chips);
     const more = el("div", "meta");
     more.appendChild(el("span", "bit", "التكلفة حتى الجزائر " + fmt(o.cost) + " دج"));
@@ -601,11 +604,15 @@ const getJson = (name) => (typeof window.DZ_LOAD === "function" ? window.DZ_LOAD
     c.appendChild(meta);
     const chips = el("div", "chips");
     const chip = (cls, t) => chips.appendChild(el("span", "chip " + cls, t));
-    if (typeof o.dm === "number") chip(o.dm >= 0 ? "good" : "plain", o.dm >= 0 ? pctDown(o.dm) + " عن مثيلاتها" : LRM + "+" + Math.abs(o.dm).toFixed(1) + "%" + LRM + " فوق مثيلاتها");
+    // 6 Dec 2026 (manager): the mileage-aware comparison (dk) replaces the plain one (dm) when the offer has it: a 2024 car with 120,000 km is
+    // not "25 % under its peers" when its peers have 40,000 km
+    if (typeof o.dk === "number") chip(o.dk >= 0 ? "good" : "plain", o.dk >= 0 ? pctDown(o.dk) + " عن مثيلاتها بنفس العمر والعداد" : LRM + "+" + Math.abs(o.dk).toFixed(1) + "%" + LRM + " فوق مثيلاتها بنفس العمر والعداد");
+    else if (typeof o.dm === "number") chip(o.dm >= 0 ? "good" : "plain", o.dm >= 0 ? pctDown(o.dm) + " عن مثيلاتها" : LRM + "+" + Math.abs(o.dm).toFixed(1) + "%" + LRM + " فوق مثيلاتها");
     if (typeof o.cost === "number") chip("plain", "التكلفة حتى الجزائر ≈ " + mdz(o.cost));
     if (typeof o.be === "number") chip("plain", "تربح إن كان سعرها في الجزائر فوق " + mdz(o.be)); // be = the Algerian ASKING price above which it earns (the sale is assumed 5 % under the asking price)
     if (o.usm) chip("warn", "مستوردة من خارج أوروبا"); else if (o.sus) chip("warn", "سعر مشكوك");
     if (o.ccq) chip("warn", "محرك مقدر");
+    if (o.fl > 1) chip("plain", fleetText(o)); // 6 Dec 2026: one row for a dealer's fleet of identical cars (tools/dz_fleet.mjs)
     vatChips(o, chip, "warn");
     if (o.b2b) chip("warn", "للتجار فقط");
     if (o.old) chip("warn", "قديم");
