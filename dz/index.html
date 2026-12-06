@@ -305,6 +305,8 @@ const getJson = (name) => (typeof window.DZ_LOAD === "function" ? window.DZ_LOAD
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const fmt = (n) => Math.round(n).toLocaleString("en-US");
   // 6 Dec 2026: a dealer's fleet of identical cars (same site, title, year, price within 1 %) is one row: fl cars, mileage range flkm
+  // 6 Dec 2026: the engine size stated by the ad page (tools/dz_apply_checks.mjs ENGINE: ccp = 1, cc0 = our size before it)
+  const ccpText = (o) => "حجم المحرك من صفحة الإعلان: " + fmt(o.cc) + " سم³" + (o.cc0 > 0 ? " (كان عندنا " + fmt(o.cc0) + ")" : "");
   const fleetText = (o) => "واحدة من " + o.fl + " سيارات مماثلة بنفس السعر في الموقع نفسه" + (Array.isArray(o.flkm) && o.flkm.length === 2 ? "، العداد من " + String.fromCharCode(8294) + fmt(o.flkm[0]) + String.fromCharCode(8297) + " إلى " + String.fromCharCode(8294) + fmt(o.flkm[1]) + " كم" + String.fromCharCode(8297) : "");
   const MONTHS = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
   const CC = { ES: "إسبانيا", FR: "فرنسا", DE: "ألمانيا", PL: "بولندا", IT: "إيطاليا", CZ: "التشيك", RO: "رومانيا", SK: "سلوفاكيا", SE: "السويد", BE: "بلجيكا", BG: "بلغاريا",
@@ -553,6 +555,7 @@ const getJson = (name) => (typeof window.DZ_LOAD === "function" ? window.DZ_LOAD
     if (o.dzt) chip("plain", "سعر الجزائر من إعلانات قليلة");
     if (o.agy) chip("plain", "السنة فقط: تحقق من شهر التسجيل");
     if (o.ccf) chip("plain", "حجم المحرك تقديري");
+    if (o.ccp && o.cc0 > 0) chip("plain", ccpText(o));
     if (o.dup > 1) chip("plain", "معروضة في " + o.dup + " مواقع");
     if (o.fl > 1) chip("plain", fleetText(o)); // 6 Dec 2026: one row for a dealer's fleet of identical cars (tools/dz_fleet.mjs)
     if (chips.childNodes.length) c.appendChild(chips);
@@ -612,6 +615,7 @@ const getJson = (name) => (typeof window.DZ_LOAD === "function" ? window.DZ_LOAD
     if (typeof o.be === "number") chip("plain", "تربح إن كان سعرها في الجزائر فوق " + mdz(o.be)); // be = the Algerian ASKING price above which it earns (the sale is assumed 5 % under the asking price)
     if (o.usm) chip("warn", "مستوردة من خارج أوروبا"); else if (o.sus) chip("warn", "سعر مشكوك");
     if (o.ccq) chip("warn", "محرك مقدر");
+    if (o.ccp && o.cc0 > 0) chip("plain", ccpText(o));
     if (o.fl > 1) chip("plain", fleetText(o)); // 6 Dec 2026: one row for a dealer's fleet of identical cars (tools/dz_fleet.mjs)
     vatChips(o, chip, "warn");
     if (o.b2b) chip("warn", "للتجار فقط");
