@@ -182,6 +182,7 @@ details.intro a{color:var(--accent);font-weight:600}
           <option value="14">آخر 14 يوماً</option>
         </select></label>
         <label class="field"><span>أي العروض</span><select id="fState"></select></label>
+        <label class="field"><span>المعطوبة</span><select id="fDmg"><option value="with">مع المعطوبة</option><option value="without">بدونها</option><option value="only">المعطوبة فقط</option></select></label>
       </div>
       <div class="checks">
         <label><input type="checkbox" id="fNoB2b" checked> أخفِ عروض التجار فقط</label>
@@ -315,6 +316,18 @@ const getJson = (name) => (typeof window.DZ_LOAD === "function" ? window.DZ_LOAD
   const FUEL = { petrol: "بنزين", hybrid: "هجين", "plug-in hybrid": "هجين يُشحن", electric: "كهرباء", diesel: "ديزل", lpg: "غاز" };
   const GEAR = { manual: "يدوي", automatic: "أوتوماتيك" };
   const PAGE = 100;
+  // 14 Dec 2026, tag p119 (owner: "it is fine if the car has dents ... I will buy it damaged and repair it"): dmg = 1 the ad states damage or an
+  // accident, 2 = heavy damage (dead engine or gearbox, total loss, for parts, fire, flood); dmgw = the ad's word. A marked offer has no rank.
+  // The choice (fDmg): with (default: class 1 stands among the others, class 2 not shown), without, only. Text is written with textContent only.
+  const DMG_BADGE = { 1: "معطوبة", 2: "عطب كبير" };
+  const DMG_TEXT = { 1: "معطوبة أو سبق لها حادث حسب الإعلان: الربح محسوب قبل تكلفة الإصلاح", 2: "عطب كبير حسب الإعلان (محرك، خسارة كلية، قطع غيار، حريق أو غرق): الربح محسوب قبل الإصلاح" };
+  const dmgOf = (o) => (o.dmg === 1 || o.dmg === 2 ? o.dmg : 0);
+  const dmgPass = (mode, d) => (mode === "without" ? !d : mode === "only" ? d > 0 : d !== 2);
+  // the ad's word: text only, control and bidi-control characters become blanks, cut at 40 characters (by code points), as dmgWordOf of the app page (review, 14 Dec 2026)
+  const dmgWord = (o) => { if (typeof o.dmgw !== "string") return ""; let t = ""; for (const ch of o.dmgw) { const c = ch.codePointAt(0); t += (c < 32 || c === 127 || (c >= 8294 && c <= 8297) || (c >= 8234 && c <= 8238) || c === 8206 || c === 8207 || c === 1564) ? " " : ch; } return Array.from(t.trim()).slice(0, 40).join(""); };
+  const dmgNote = (o) => { const d = dmgOf(o), w = dmgWord(o); return DMG_TEXT[d] + (w ? " (كلمة الإعلان: " + String.fromCharCode(8294) + w + String.fromCharCode(8297) + ")" : ""); };
+  const DMG_MODES = ["with", "without", "only"];
+  const dmgChoice = (s) => (s && DMG_MODES.includes(s.dmg) ? s.dmg : "with"); // (fix round 2, F2) a saved search without the choice restores to "with"
   const FOCUS = new Set(["ES", "FR", "DE", "PL", "LT"]);
   // qBFit (3 Dec 2026, manager): list B only, ON by default. The largest drops from the new price belong to large and costly cars, whose duty
   // (121 % above 1800 cc) makes them hopeless for Algeria; every offer that earns anything in list A costs under about 20,000 EUR. The button
@@ -323,7 +336,7 @@ const getJson = (name) => (typeof window.DZ_LOAD === "function" ? window.DZ_LOAD
   // Address hooks (owner and developer): page.html#list=b opens list B directly; #list=b&quick=qB25,qNew3 presses quick buttons;
   // #more=1 opens "more filters"; #selftest runs the in-page checks of list B and prints ALL PASS (n) at the top.
   const HASH = (() => { const o = {}; try { for (const kv of location.hash.slice(1).split("&")) { const [k, v] = kv.split("="); if (k) o[k] = v == null ? "1" : decodeURIComponent(v); } } catch {} return o; })();
-  let ALL = [], shown = PAGE, ALLA = [], ALLB = [], mode = "a", dataMsg = "", hiddenSus = 0, widePromise = null;
+  let ALL = [], shown = PAGE, ALLA = [], ALLB = [], mode = "a", dataMsg = "", hiddenSus = 0, hiddenDmg = 0, hiddenRk = 0, widePromise = null;
   const snaps = {};
   const SORTS = {
     a: [["profit", "الأكثر ربحاً بالدينار"], ["pct", "أعلى نسبة ربح"], ["price", "الأقل سعراً"], ["since", "الأحدث ظهوراً"], ["km", "الأقل كيلومترات"], ["new", "الأحدث تسجيلاً"]],
@@ -344,7 +357,7 @@ const getJson = (name) => (typeof window.DZ_LOAD === "function" ? window.DZ_LOAD
     // (3 Dec 2026, owner: "the best out of millions, not of 12,000") the subtitle says what the list was chosen from
     const from = INFO.pool ? "المحرك قرأ " + fmt(INFO.pool.rows) + " إعلاناً، منها " + fmt(INFO.pool.withRef) + " مؤهلة للجزائر ولموديلها سعر مرجعي هناك. هذه أفضلها ربحاً: " : "";
     $("sub").textContent = !INFO.boardAt ? "من الأكثر ربحاً إلى الأقل." : "من الأكثر ربحاً إلى الأقل. " + from + fmt(INFO.total) + " عرضاً، منها " + fmt(INFO.ranked) + " مرتبة"
-      + (INFO.fresh ? " و" + INFO.fresh + " جديدة" : "") + ". آخر تحديث للترتيب: " + when(INFO.boardAt) + (INFO.pricesNewestAd ? " · أسعار الجزائر: إعلانات حتى " + dayOf(INFO.pricesNewestAd) : "");
+      + (INFO.fresh ? " و" + INFO.fresh + " جديدة" : "") + (INFO.damaged ? "، و" + fmt(INFO.damaged) + " معطوبة بلا ترتيب" : "") + ". آخر تحديث للترتيب: " + when(INFO.boardAt) + (INFO.pricesNewestAd ? " · أسعار الجزائر: إعلانات حتى " + dayOf(INFO.pricesNewestAd) : "");
     $("ratesNote").textContent = INFO.rates
       ? "التكلفة حتى الجزائر: السعر زائد " + fmt(INFO.rates.freight) + " يورو شحن بسعر الصرف " + INFO.rates.parallel + "، ثم الجمارك بسعر الصرف " + INFO.rates.official + "، ثم رسم ثابت حسب حجم المحرك."
       : "التكلفة حتى الجزائر: السعر زائد الشحن بسعر الصرف الموازي، ثم الجمارك بسعر الصرف الرسمي، ثم رسم ثابت حسب حجم المحرك.";
@@ -410,7 +423,7 @@ const getJson = (name) => (typeof window.DZ_LOAD === "function" ? window.DZ_LOAD
     const cut = s.days ? now - s.days * 864e5 : 0, cut3 = s.qNew3 ? now - 3 * 864e5 : 0, curY = new Date(now).getFullYear();
     const has = (k, v) => !s[k].length || s[k].includes(v);
     const words = s.q ? s.q.split(/\s+/) : [];
-    let hidden = 0;
+    let hidden = 0, hiddenDmg = 0;
     const list = items.filter((o) => {
       if (s.st === "ranked" && o.old) return false;
       if (s.st === "check" && !o.old) return false;
@@ -431,17 +444,20 @@ const getJson = (name) => (typeof window.DZ_LOAD === "function" ? window.DZ_LOAD
       if (s.qBm10 && !(o.dm >= 10)) return false;
       if (cut3 && !(o._seen >= cut3)) return false;
       if (s.qFocus && !FOCUS.has(o.c)) return false;
-      if ((s.noWarn || s.qBNoWarn) && isWarnB(o)) { hidden++; return false; }
+      const dg = dmgOf(o); // 14 Dec 2026, tag p119
+      // (fix round 2, F1) the suspicious-price count holds only what unticking the warning filter would really add: a suspicious offer the damaged choice keeps out is not counted
+      if ((s.noWarn || s.qBNoWarn) && isWarnB(o)) { if (dmgPass(s.dmg, dg)) hidden++; return false; }
+      if (!dmgPass(s.dmg, dg)) { if (dg) hiddenDmg++; return false; }
       return true;
     }).sort(SORT_B[s.sort] || SORT_B.dn);
-    return { list, hidden };
+    return { list, hidden, hiddenDmg };
   }
 
   const num = (id) => { const v = $(id).value.trim(); if (v === "") return null; const n = Number(v); return Number.isFinite(n) ? n : null; };
   const pressed = (id) => $(id).getAttribute("aria-pressed") === "true";
   function state() {
     const s = { yFrom: num("fYear"), yTo: num("fYearTo"), km: num("fKm"), pMin: num("fPriceMin"), pMax: num("fPrice"), pct: num("fPct"), q: $("fQ").value.trim().toLowerCase(),
-      dn: num("fDn"), dm: num("fDm"), list: mode, days: Number($("fNew").value) || 0, st: $("fState").value, sort: $("fSort").value, noB2b: $("fNoB2b").checked, profit: $("fProfit").checked, noWarn: $("fNoWarn").checked };
+      dn: num("fDn"), dm: num("fDm"), list: mode, days: Number($("fNew").value) || 0, st: $("fState").value, sort: $("fSort").value, noB2b: $("fNoB2b").checked, profit: $("fProfit").checked, noWarn: $("fNoWarn").checked, dmg: $("fDmg").value || "with" };
     for (const k of Object.keys(picked)) s[k] = [...picked[k]];
     for (const id of QUICK) s[id] = pressed(id);
     return s;
@@ -452,6 +468,7 @@ const getJson = (name) => (typeof window.DZ_LOAD === "function" ? window.DZ_LOAD
     put("fYear", s.yFrom); put("fYearTo", s.yTo); put("fKm", s.km); put("fPriceMin", s.pMin); put("fPrice", s.pMax); put("fPct", s.pct);
     $("fQ").value = s.q || ""; $("fNew").value = s.days ? String(s.days) : ""; $("fState").value = s.st || "ranked"; $("fSort").value = s.sort || SORTS[mode][0][0];
     put("fDn", s.dn); put("fDm", s.dm);
+    $("fDmg").value = dmgChoice(s); // 14 Dec 2026, tag p119: an older saved search has no choice: with
     $("fNoB2b").checked = s.noB2b !== false; $("fProfit").checked = !!s.profit; $("fNoWarn").checked = s.noWarn == null ? mode === "b" : !!s.noWarn; // list B: hiding suspicious prices is ON by default
     for (const id of QUICK) $(id).setAttribute("aria-pressed", (id === "qBFit" && s[id] == null ? mode === "b" : s[id]) ? "true" : "false"); // qBFit: ON by default in list B
     buildLists(); draw(true);
@@ -468,7 +485,7 @@ const getJson = (name) => (typeof window.DZ_LOAD === "function" ? window.DZ_LOAD
     ALL = mode === "b" ? ALLB : ALLA;
     $("sub").textContent = mode === "b"
       ? (INFO.pool ? "المحرك قرأ " + fmt(INFO.pool.rows) + " إعلاناً، منها " + fmt(INFO.pool.withoutRef) + " مؤهلة للجزائر وليس لموديلها سعر مرجعي هناك. هذه أفضلها في كل موديل" : "أفضل العروض في كل موديل")
-        + (INFO.wide ? ": " + fmt(INFO.wide.total) + " عرضاً من " + fmt(INFO.wide.models) + " موديلاً" : "") + "، مرتبة بنسبة انخفاض السعر عن سعر الجديد في أوروبا." + (INFO.wide && INFO.wide.at ? " آخر تحديث: " + when(INFO.wide.at) : "")
+        + (INFO.wide ? ": " + fmt(INFO.wide.total) + " عرضاً من " + fmt(INFO.wide.models) + " موديلاً" + (INFO.wide.damaged ? "، و" + fmt(INFO.wide.damaged) + " معطوبة بلا ترتيب" : "") : "") + "، مرتبة بنسبة انخفاض السعر عن سعر الجديد في أوروبا." + (INFO.wide && INFO.wide.at ? " آخر تحديث: " + when(INFO.wide.at) : "")
       : SUB_A;
     const old = $("sub").querySelector(".sample"); if (old) old.remove();
     if (mode === "b" && INFO.wide && INFO.wide.sample) $("sub").appendChild(el("span", "sample", "بيانات تجريبية"));
@@ -501,13 +518,18 @@ const getJson = (name) => (typeof window.DZ_LOAD === "function" ? window.DZ_LOAD
     since: (a, b) => b._seen - a._seen || b.profit - a.profit, km: (a, b) => (a.km ?? 9e9) - (b.km ?? 9e9) || b.profit - a.profit,
     new: (a, b) => (b.y * 12 + (b.mo || 0)) - (a.y * 12 + (a.mo || 0)) || b.profit - a.profit,
   };
-  function matches(s) {
+  function matches(s, src) { // (fix round 2) src: a list to filter instead of ALL, for the in-page selftest
     const days = Math.max(s.days || 0, 0), cut = days ? Date.now() - days * 864e5 : 0, cut3 = s.qNew3 ? Date.now() - 3 * 864e5 : 0;
     const has = (k, v) => !s[k].length || s[k].includes(v);
     const words = s.q ? s.q.split(/\s+/) : [];
-    return ALL.filter((o) => {
-      if (s.st === "ranked" && !(o.rk > 0)) return false;
-      if (s.st === "check" && o.rk > 0) return false;
+    return (src || ALL).filter((o) => {
+      const dg = dmgOf(o); // 14 Dec 2026, tag p119: a marked offer has no rank: the state reads its "old" mark, the damaged choice decides the rest (below)
+      if (dg) {
+        if (s.st === "check" && !o.old) return false; // "ranked" (fix round 2, F7): decided below, after the other filters, so the hidden ones can be counted
+      } else {
+        if (s.st === "ranked" && !(o.rk > 0)) return false;
+        if (s.st === "check" && o.rk > 0) return false;
+      }
       if (!has("makes", o.mk) || !has("models", o.mk + "|" + o.md) || !has("fuels", o.f) || !has("ccs", o.c) || !has("srcs", o.s) || !has("gears", o.g || "none")) return false;
       if (s.yFrom != null && !(o.y >= s.yFrom)) return false;
       if (s.yTo != null && !(o.y <= s.yTo)) return false;
@@ -525,6 +547,8 @@ const getJson = (name) => (typeof window.DZ_LOAD === "function" ? window.DZ_LOAD
       if (cut3 && !(o._seen >= cut3)) return false;
       if (s.qAlive && o.ok !== 1) return false;
       if (s.qFocus && !FOCUS.has(o.c)) return false;
+      if (!dmgPass(s.dmg, dg)) { if (dg) hiddenDmg++; return false; } // 14 Dec 2026, tag p119
+      if (dg && s.st === "ranked") { hiddenRk++; return false; } // (fix round 2, F7) the state "ranked only" does not show marked offers (they have no rank); the count line says how many
       return true;
     }).sort(SORT[s.sort] || SORT.profit);
   }
@@ -556,6 +580,7 @@ const getJson = (name) => (typeof window.DZ_LOAD === "function" ? window.DZ_LOAD
     if (o.usm) chip("warn", "مستوردة: موديل لا يباع جديداً في أوروبا"); else if (o.sus) chip("warn", "سعر منخفض جداً: احذر");
     if (o.ccq) chip("warn", "حجم المحرك غير مؤكد");
     if (o.b2b) chip("warn", "للتجار فقط");
+    if (dmgOf(o)) { chip("warn", DMG_BADGE[dmgOf(o)]); chip("warn", dmgNote(o)); } // 14 Dec 2026, tag p119
     vatChips(o, chip, "plain");
     if (o.dzt) chip("plain", "سعر الجزائر من إعلانات قليلة");
     if (o.agy) chip("plain", "السنة فقط: تحقق من شهر التسجيل");
@@ -619,6 +644,7 @@ const getJson = (name) => (typeof window.DZ_LOAD === "function" ? window.DZ_LOAD
     if (o.ccq) chip("warn", "محرك مقدر");
     if (o.ccp && o.cc0 > 0) chip("plain", ccpText(o));
     if (o.fl > 1) chip("plain", fleetText(o)); // 6 Dec 2026: one row for a dealer's fleet of identical cars (tools/dz_fleet.mjs)
+    if (dmgOf(o)) { chip("warn", DMG_BADGE[dmgOf(o)]); chip("warn", dmgNote(o)); } // 14 Dec 2026, tag p119
     vatChips(o, chip, "warn");
     if (o.b2b) chip("warn", "للتجار فقط");
     if (o.old) chip("warn", "قديم");
@@ -668,22 +694,73 @@ const getJson = (name) => (typeof window.DZ_LOAD === "function" ? window.DZ_LOAD
     chk({ fuels: ["hybrid"] }, "4", "fuel pick");
     chk({ qNew3: true, st: "all" }, "2,1,4", "since 3 days");
     chk({ q: "t4" }, "4", "words");
+    { // 14 Dec 2026, tag p119: the damaged choice in list B
+      const dm = [mk(21, { dmg: 1, dmgw: "hail" }), mk(22, { dmg: 2 }), mk(23, {})];
+      const dids = (m) => filterB(dm, S({ dmg: m }), T).list.map((x) => x.id).sort().join(",");
+      ok(dids("with") === "21,23", "dmg with: class 1 shown, class 2 not"); ok(dids("without") === "23", "dmg without"); ok(dids("only") === "21,22", "dmg only: both classes");
+      ok(filterB(dm, S({ dmg: "with" }), T).hiddenDmg === 1 && filterB(dm, S({ dmg: "without" }), T).hiddenDmg === 2 && filterB(dm, S({ dmg: "only" }), T).hiddenDmg === 0, "dmg hidden counts");
+      ok(dids(undefined) === "21,23", "dmg missing choice = with");
+      ok(dmgNote({ dmg: 1, dmgw: "a" + String.fromCharCode(0, 8238, 8294) + "b" }).includes("(كلمة الإعلان: " + String.fromCharCode(8294) + "a   b" + String.fromCharCode(8297) + ")") && dmgNote({ dmg: 1, dmgw: "x".repeat(60) }).split("x").length === 41, "dmg word sanitized and cut");
+      ok(dmgNote({ dmg: 1, dmgw: "a" + String.fromCharCode(8206, 8207, 1564) + "b" }).includes(": " + String.fromCharCode(8294) + "a   b" + String.fromCharCode(8297) + ")"), "dmg word: U+200E, U+200F, U+061C blanked (fix round 2, F8)");
+      ok(dmgNote({ dmg: 1, dmgw: "x".repeat(39) + String.fromCodePoint(128663) + "yyy" }).includes(String.fromCharCode(8294) + "x".repeat(39) + String.fromCodePoint(128663) + String.fromCharCode(8297)), "dmg word cut at 40 by code points");
+      // (fix round 2, F1) the suspicious-price count holds only what unticking the warning filter would really add: one class 2, one class 1 and one unmarked suspicious offer under each state
+      const sx = [mk(31, { dmg: 2, sus: 1 }), mk(32, { dmg: 1, sus: 1 }), mk(33, { sus: 1 })];
+      for (const [m, want] of [["with", 2], ["without", 1], ["only", 2]]) {
+        const hid = filterB(sx, S({ dmg: m, noWarn: true }), T).hidden, add = filterB(sx, S({ dmg: m, noWarn: false }), T).list.length - filterB(sx, S({ dmg: m, noWarn: true }), T).list.length;
+        ok(hid === want && add === want, "dmg hidden suspicious count under " + m + ": counted " + hid + ", unticking adds " + add + ", expected " + want);
+      }
+      // (fix round 2) the count line: marked offers are not part of "the best N"; the suspicious count shows under "only" too; the hidden marked counts
+      { const u1 = mk(51, {}), u2 = mk(52, {}), d1 = mk(53, { dmg: 1 }), d2 = mk(54, { dmg: 2 });
+        const cl = (cur, all, h, m) => countLine(cur, all, 100, Object.assign({ sus: 0, dmg: 0, rk: 0 }, h), m);
+        ok(cl([u1, d1], [u1, u2, d1, d2], {}, "with").includes("من أفضل " + fmt(2) + " في") && cl([u1, d1], [u1, u2, d1, d2], {}, "with").includes(" و" + fmt(1) + " معطوبة بلا ترتيب"), "count line: marked offers are not part of the best N");
+        ok(cl([d1, d2], [u1, d1, d2], { sus: 3 }, "only").includes(" · أُخفي " + fmt(3) + " عرضاً بسعر مشكوك") && cl([d1, d2], [u1, d1, d2], {}, "only").includes(fmt(2) + " عرضاً معطوباً بلا ترتيب"), "count line: only, with the suspicious count");
+        ok(cl([u1], [u1, d2], { dmg: 1 }, "with").includes("عرضاً بعطب كبير") && cl([u1], [u1, d2], { dmg: 2 }, "without").includes("عرضاً معطوباً") && cl([u1], [u1, d1], { rk: 2 }, "with").includes(fmt(2) + " عرضاً معطوباً بلا ترتيب لأن"), "count line: hidden marked counts");
+      }
+      // (fix round 2, F2) a page with no saved choice starts on "with"; a saved search without the choice restores to "with"
+      ok($("fDmg").value === "with", "dmg: the choice starts on with");
+      ok(dmgChoice({}) === "with" && dmgChoice(null) === "with" && dmgChoice({ dmg: "zz" }) === "with" && dmgChoice({ dmg: "only" }) === "only" && dmgChoice({ dmg: "without" }) === "without", "dmg: a saved search without the choice restores to with");
+      // (fix round 2, F7) list A: the state "ranked only" does not show marked offers (they have no rank); the count says how many are hidden
+      { const ra = (id, x) => Object.assign({ id, t: "T" + id, mk: "Kia", md: "Ceed", y: 2024, km: 10000, f: "petrol", p: 10000, c: "ES", s: "S", profit: 100, pct: 5, rk: 1, _t: "t" + id, _seen: T - day }, x);
+        const al = [ra(41, {}), ra(42, { rk: null, dmg: 1 }), ra(43, { rk: null, dmg: 2 }), ra(44, { rk: null, dmg: 1, old: 1 })];
+        const SA = (o) => Object.assign({ makes: [], models: [], fuels: [], ccs: [], srcs: [], gears: [], noB2b: false, noWarn: false, st: "ranked", sort: "profit", dmg: "with" }, o || {});
+        const run = (o) => { hiddenDmg = 0; hiddenRk = 0; const r = matches(SA(o), al).map((x) => x.id).join(","); return r + "|" + hiddenRk + "|" + hiddenDmg; };
+        ok(run({}) === "41|2|1", "dmg list A: ranked only + with shows the ranked offer, hides 2 class-1 marked, 1 class 2 (" + run({}) + ")");
+        ok(run({ st: "all" }) === "41,42,44|0|1", "dmg list A: all + with shows class 1 marked (" + run({ st: "all" }) + ")");
+        ok(run({ st: "ranked", dmg: "only" }) === "|3|0", "dmg list A: ranked only + only shows nothing, count 3 (" + run({ st: "ranked", dmg: "only" }) + ")");
+        ok(run({ st: "check", dmg: "only" }) === "44|0|0", "dmg list A: old only + only shows the old marked one (" + run({ st: "check", dmg: "only" }) + ")");
+        ok(run({ st: "all", dmg: "without" }) === "41|0|3", "dmg list A: all + without (" + run({ st: "all", dmg: "without" }) + ")");
+        ok(run({ st: "all", dmg: "only", noWarn: true }) === "42,43|0|0", "dmg list A: the hide-warnings switch leaves marked offers to the damaged choice (" + run({ st: "all", dmg: "only", noWarn: true }) + ")");
+        hiddenDmg = 0; hiddenRk = 0;
+      }
+    }
     out.unshift(bad ? "FAILED " + bad + " of " + n : "ALL PASS (" + n + ")");
     const pre = $("selftest"); pre.hidden = false; pre.textContent = out.join("\n");
   }
 
+  // (fix round 2, 14 Dec 2026, tag p119) the count line of the list: marked offers are not part of "the best N"; how many are in the list; how many the choices keep out
+  function countLine(cur, all, shownN, h, dmgMode) {
+    const nDm = cur.reduce((n, o) => n + (dmgOf(o) ? 1 : 0), 0), nBest = all.reduce((n, o) => n + (dmgOf(o) ? 0 : 1), 0);
+    let t = fmt(cur.length - nDm) + " عرضاً تطابق اختيارك من أفضل " + fmt(nBest) + " في هذه القائمة" + (cur.length > shownN ? " · المعروض الآن أول " + shownN : "") + (h.sus ? " · أُخفي " + fmt(h.sus) + " عرضاً بسعر مشكوك" : "");
+    if (dmgMode === "only") t = fmt(cur.length) + " عرضاً معطوباً بلا ترتيب" + (cur.length > shownN ? " · المعروض الآن أول " + shownN : "") + (h.sus ? " · أُخفي " + fmt(h.sus) + " عرضاً بسعر مشكوك" : ""); // F1: the suspicious count is shown under "only" too
+    else if (nDm) t += " و" + fmt(nDm) + " معطوبة بلا ترتيب";
+    if (h.dmg) t += " · أُخفي " + fmt(h.dmg) + (dmgMode === "without" ? " عرضاً معطوباً" : " عرضاً بعطب كبير");
+    if (h.rk) t += " · أُخفي " + fmt(h.rk) + " عرضاً معطوباً بلا ترتيب لأن اختيارك «المرتبة فقط»"; // F7
+    return t;
+  }
   let current = [];
   function draw(resetPage) {
     const sheet = $("sheet");
     if (!ALL.length) { if (mode === "b" && dataMsg) { sheet.textContent = ""; sheet.appendChild(el("p", "empty", dataMsg)); $("count").textContent = ""; $("more").hidden = true; } return; }
     if (resetPage) shown = PAGE;
-    hiddenSus = 0;
-    if (mode === "b") { const r = filterB(ALL, state(), Date.now()); current = r.list; hiddenSus = r.hidden; } else current = matches(state());
+    hiddenSus = 0; hiddenDmg = 0; hiddenRk = 0;
+    if (mode === "b") { const r = filterB(ALL, state(), Date.now()); current = r.list; hiddenSus = r.hidden; hiddenDmg = r.hiddenDmg; } else current = matches(state());
     sheet.textContent = "";
     if (!current.length) sheet.appendChild(el("p", "empty", "لا عروض بهذه الفلاتر. جرّب «الكل: المرتبة والقديمة» أو امسح الفلاتر."));
     for (const o of current.slice(0, shown)) sheet.appendChild(mode === "b" ? rowB(o) : row(o));
-    $("count").textContent = fmt(current.length) + " عرضاً تطابق اختيارك من أفضل " + fmt(ALL.length) + " في هذه القائمة" + (current.length > shown ? " · المعروض الآن أول " + shown : "") + (hiddenSus ? " · أُخفي " + fmt(hiddenSus) + " عرضاً بسعر مشكوك" : "");
+    const dmgMode = $("fDmg").value; // 14 Dec 2026, tag p119
+    $("count").textContent = countLine(current, ALL, shown, { sus: hiddenSus, dmg: hiddenDmg, rk: hiddenRk }, dmgMode);
     const act = [];
+    if (dmgMode === "without") act.push("بدون المعطوبة"); else if (dmgMode === "only") act.push("المعطوبة فقط");
     for (const k of ["makes", "models", "ccs", "srcs", "fuels", "gears"]) if (picked[k].size) act.push($(lists[k].sumId).textContent);
     for (const id of QUICK) if (pressed(id) && !$(id).hidden) act.push($(id).textContent);
     $("active").textContent = act.length ? "المختار: " + act.join(" · ") : "";
@@ -715,7 +792,7 @@ const getJson = (name) => (typeof window.DZ_LOAD === "function" ? window.DZ_LOAD
     ALLA = ALL = data.filter((o) => o && typeof o.profit === "number" && typeof o.pct === "number" && typeof o.p === "number");
     for (const o of ALL) { o._t = String(o.t || "").toLowerCase(); o._seen = Date.parse(o.found || o.seen) || 0; }
     buildLists();
-    for (const id of ["fNew", "fState", "fSort", "fNoB2b", "fProfit", "fNoWarn"]) $(id).addEventListener("change", () => draw(true));
+    for (const id of ["fNew", "fState", "fSort", "fNoB2b", "fProfit", "fNoWarn", "fDmg"]) $(id).addEventListener("change", () => draw(true));
     for (const id of ["fYear", "fYearTo", "fKm", "fPriceMin", "fPrice", "fPct", "fDn", "fDm", "fQ"]) $(id).addEventListener("input", () => draw(true));
     for (const id of QUICK) $(id).addEventListener("click", () => { $(id).setAttribute("aria-pressed", pressed(id) ? "false" : "true"); draw(true); });
     $("reset").addEventListener("click", () => setState({}));
