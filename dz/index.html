@@ -107,9 +107,32 @@ details.intro a{color:var(--accent);font-weight:600}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .seg button{font:inherit;font-weight:600;text-align:center;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:12px 10px;cursor:pointer;line-height:1.35}
 .seg button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.seg #segAll{grid-column:1/-1}
+.rail .estl{font-weight:600;color:var(--ink)}
 .note{background:var(--fresh-bg);color:var(--fresh);border-radius:10px;padding:10px 14px;font-size:.93rem;margin:0}
 .sample{display:inline-block;margin-inline-start:8px;background:var(--warn-bg);color:var(--warn);border-radius:6px;padding:0 8px;font-size:.8rem;font-weight:600;vertical-align:middle}
 .rail .small{font-size:.8rem;color:var(--muted)}
+/* 14 Dec 2026, tag p127: the repair estimate block of a row (a details element: open by itself for a damaged offer) */
+details.rep{margin-top:8px;border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--bg)}
+details.rep>summary{cursor:pointer;font-weight:600;color:var(--accent)}
+details.rep[open]>summary{margin-bottom:8px}
+.rep-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(7.5rem,1fr));gap:6px}
+.rchip{font:inherit;display:flex;flex-direction:column;align-items:center;gap:1px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:5px 6px;cursor:pointer;position:relative;text-align:center}
+.rchip .rn{font-size:.85rem;font-weight:600}
+.rchip .rf{font-size:.7rem;font-weight:400;color:var(--muted);direction:ltr;unicode-bidi:isolate;line-height:1.2;max-width:100%;overflow-wrap:anywhere;text-align:center}
+.rchip[aria-pressed="true"] .rf{color:inherit}
+.rchip .rp{font-size:.8rem;color:var(--muted);direction:ltr;unicode-bidi:isolate}
+.rchip .rc{position:absolute;top:2px;inset-inline-start:5px;font-size:.8rem;font-weight:700}
+.rchip[aria-pressed="true"]{padding-top:22px}
+.rchip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.rchip[aria-pressed="true"] .rp{color:inherit}
+.rline{padding:4px 0;border-bottom:1px dashed var(--line);font-size:.92rem}
+.rline.total,.rline.after{font-weight:700}
+.rline.rough,.rline.unknown,.rline.paintset{color:var(--warn)}
+.rep-note,.rep-ad{color:var(--muted);font-size:.85rem;margin:6px 0 0}
+.rep-pin{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:.9rem}
+.rep-pin input{width:9rem}
+.rclear{font:inherit;margin-top:8px;border:1px solid var(--line);background:transparent;color:var(--accent);border-radius:8px;padding:4px 14px;cursor:pointer;font-weight:600}
 #selftest{direction:ltr;white-space:pre-wrap;font:12px/1.4 monospace;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px;margin:0}
 </style>
 
@@ -123,7 +146,8 @@ details.intro a{color:var(--accent);font-weight:600}
   </header>
 
   <div class="seg" id="seg" role="group" aria-label="القائمة" hidden>
-    <button type="button" id="segA" aria-pressed="true">بسعر الجزائر: الربح</button>
+    <button type="button" id="segAll" aria-pressed="true">كل العروض</button>
+    <button type="button" id="segA" aria-pressed="false">بسعر الجزائر: الربح</button>
     <button type="button" id="segB" aria-pressed="false">كل الموديلات: التخفيض عن الجديد</button>
   </div>
   <pre id="selftest" hidden></pre>
@@ -133,6 +157,8 @@ details.intro a{color:var(--accent);font-weight:600}
     <ul>
       <li>الربح هو سعر البيع المتوقع في الجزائر ناقص التكلفة حتى الجزائر. سعر البيع المتوقع يؤخذ من إعلانات واد كنيس ناقص 5 في المئة.</li>
       <li id="ratesNote"></li>
+      <li data-m="all">العروض نوعان: عرض له سعر مرجعي في الجزائر وربحه محسوب فعلاً، وعرض بلا سعر في الجزائر وعليه علامة «تقديري».</li>
+      <li data-m="all">عروض الموديلات التي ليس لها سعر في الجزائر يظهر لها ربح تقديري مأخوذ من أسعار أوروبا، وهو في الاتجاه الصحيح لنحو 6 عروض من كل 10، فتحقق منه بنفسك قبل الشراء.</li>
       <li>كل العروض هنا مؤهلة للجزائر: أقل من 3 سنوات عند الوصول، بنزين أو هجين أو كهرباء.</li>
       <li>العروض «المرتبة» شوهدت حديثاً أو فُحصت صفحتها. العروض «بلا ترتيب» قديمة ولم تُفحص منذ أكثر من أسبوع، وأغلبها بيع: افتح الإعلان لتتأكد.</li>
       <li>الصفحة صورة من آخر تحديث كبير، وتتجدد بعد كل تحديث. الإعلانات الجديدة جداً تصل في تنبيهات التطبيق.</li>
@@ -144,7 +170,7 @@ details.intro a{color:var(--accent);font-weight:600}
   <section class="panel" aria-label="الفلاتر">
     <div class="quick" role="group" aria-label="اختيارات سريعة">
       <button type="button" class="qchip" id="qDz" aria-pressed="false">المؤهلة للاستيراد للجزائر: بنزين أو هجين، أقل من 3 سنوات</button>
-      <button type="button" class="qchip" data-m="a" id="qP10" aria-pressed="false">ربح 10% فأكثر</button>
+      <button type="button" class="qchip" data-m="a all" id="qP10" aria-pressed="false">ربح 10% فأكثر</button>
       <button type="button" class="qchip" id="qNew3" aria-pressed="false">ظهرت في آخر 3 أيام</button>
       <button type="button" class="qchip" data-m="a" id="qAlive" aria-pressed="false">مفحوصة: الإعلان حيّ</button>
       <button type="button" class="qchip" id="qFocus" aria-pressed="false">إسبانيا، فرنسا، ألمانيا، بولندا، ليتوانيا</button>
@@ -161,7 +187,7 @@ details.intro a{color:var(--accent);font-weight:600}
       <div class="field"><span>الوقود (واحد أو أكثر)</span><details class="multi" id="dFuel"><summary id="sFuel">كل أنواع الوقود</summary><div class="multi-list" id="lFuel"></div></details></div>
       <label class="field"><span>السعر إلى (يورو)</span><input type="number" id="fPrice" inputmode="numeric" min="0" step="500" placeholder="بلا حد"></label>
       <label class="field"><span>أقصى كيلومترات</span><input type="number" id="fKm" inputmode="numeric" min="0" step="5000" placeholder="بلا حد"></label>
-      <label class="field" data-m="a"><span>أدنى نسبة ربح (%)</span><input type="number" id="fPct" inputmode="decimal" step="1" placeholder="بلا حد"></label>
+      <label class="field" data-m="a all"><span>أدنى نسبة ربح (%)</span><input type="number" id="fPct" inputmode="decimal" step="1" placeholder="بلا حد"></label>
       <label class="field" data-m="b" hidden><span>أدنى تخفيض عن الجديد (٪)</span><input type="number" id="fDn" inputmode="decimal" step="1" placeholder="بلا حد"></label>
       <label class="field" data-m="b" hidden><span>أدنى تخفيض عن مثيلاتها (٪)</span><input type="number" id="fDm" inputmode="decimal" step="1" placeholder="بلا حد"></label>
       <label class="field"><span>الترتيب</span><select id="fSort"></select></label>
@@ -186,7 +212,7 @@ details.intro a{color:var(--accent);font-weight:600}
       </div>
       <div class="checks">
         <label><input type="checkbox" id="fNoB2b" checked> أخفِ عروض التجار فقط</label>
-        <label data-m="a"><input type="checkbox" id="fProfit"> الرابحة فقط</label>
+        <label data-m="a all"><input type="checkbox" id="fProfit"> الرابحة فقط</label>
         <label><input type="checkbox" id="fNoWarn"> أخفِ التي عليها تحذير</label>
       </div>
     </details>
@@ -205,6 +231,7 @@ details.intro a{color:var(--accent);font-weight:600}
   </div>
 
   <p class="note" id="noteB" hidden>هذه موديلات ليس لها بعد سعر مرجعي في الجزائر، لذلك تُرتب بنسبة انخفاض سعرها عن سعر السيارة الجديدة في أوروبا وليس بالربح. تحقق من سعر الجزائر قبل الشراء.</p>
+  <p class="note" id="noteAll" hidden></p>
   <div class="sheet" id="sheet"><p class="empty">جارٍ تحميل العروض…</p></div>
   <div class="go"><button type="button" class="btn" id="more" hidden>اعرض 100 عرض آخر</button></div>
 </div>
@@ -346,6 +373,9 @@ const getJson = (name) => (typeof window.DZ_LOAD === "function" ? window.DZ_LOAD
     a: [["ranked", "المرتبة فقط"], ["all", "الكل: المرتبة والقديمة"], ["check", "القديمة بلا ترتيب فقط"]],
     b: [["ranked", "الحديثة فقط"], ["all", "الكل"], ["check", "القديمة فقط"]],
   };
+  // 14 Dec 2026, tag p130: mode "all" (the page opens on it): both lists in one, estimated profit for the rows without an Algerian price
+  SORTS.all = [["profit", "الأكثر ربحاً بالدينار"], ["pct", "أعلى نسبة ربح"], ["price", "الأقل سعراً"], ["since", "الأحدث ظهوراً"], ["km", "الأقل كيلومترات"], ["new", "الأحدث تسجيلاً"]];
+  STATES.all = [["all", "الكل: المرتبة أولاً ثم الباقي"], ["ranked", "المرتبة فقط"], ["check", "القديمة وبلا ترتيب فقط"]];
   const picked = { makes: new Set(), models: new Set(), fuels: new Set(), ccs: new Set(), srcs: new Set(), gears: new Set() };
   const lists = {}; // key -> { listId, sumId, items: [value, label], empty }
 
@@ -466,27 +496,27 @@ const getJson = (name) => (typeof window.DZ_LOAD === "function" ? window.DZ_LOAD
     for (const k of Object.keys(picked)) { picked[k].clear(); for (const v of s[k] || []) picked[k].add(v); }
     const put = (id, v) => { $(id).value = v == null ? "" : String(v); };
     put("fYear", s.yFrom); put("fYearTo", s.yTo); put("fKm", s.km); put("fPriceMin", s.pMin); put("fPrice", s.pMax); put("fPct", s.pct);
-    $("fQ").value = s.q || ""; $("fNew").value = s.days ? String(s.days) : ""; $("fState").value = s.st || "ranked"; $("fSort").value = s.sort || SORTS[mode][0][0];
+    $("fQ").value = s.q || ""; $("fNew").value = s.days ? String(s.days) : ""; $("fState").value = s.st || defaultsOf(mode).st; $("fSort").value = s.sort || SORTS[mode][0][0];
     put("fDn", s.dn); put("fDm", s.dm);
     $("fDmg").value = dmgChoice(s); // 14 Dec 2026, tag p119: an older saved search has no choice: with
-    $("fNoB2b").checked = s.noB2b !== false; $("fProfit").checked = !!s.profit; $("fNoWarn").checked = s.noWarn == null ? mode === "b" : !!s.noWarn; // list B: hiding suspicious prices is ON by default
+    $("fNoB2b").checked = s.noB2b == null ? defaultsOf(mode).noB2b : s.noB2b !== false; $("fProfit").checked = !!s.profit; $("fNoWarn").checked = s.noWarn == null ? defaultsOf(mode).noWarn : !!s.noWarn; // list B: hiding suspicious prices is ON by default
     for (const id of QUICK) $(id).setAttribute("aria-pressed", (id === "qBFit" && s[id] == null ? mode === "b" : s[id]) ? "true" : "false"); // qBFit: ON by default in list B
     buildLists(); draw(true);
   }
   function fillSelect(id, opts) { const sel = $(id); sel.textContent = ""; for (const [v, l] of opts) { const o = el("option", "", l); o.value = v; sel.appendChild(o); } }
-  const QTEXT = { a: { qNew3: "ظهرت في آخر 3 أيام" }, b: { qNew3: "جديدة منذ 3 أيام" } };
+  const QTEXT = { all: { qNew3: "ظهرت في آخر 3 أيام" }, a: { qNew3: "ظهرت في آخر 3 أيام" }, b: { qNew3: "جديدة منذ 3 أيام" } };
   function applyMode() {
-    for (const e of document.querySelectorAll("[data-m]")) e.hidden = e.dataset.m !== mode;
+    for (const e of document.querySelectorAll("[data-m]")) e.hidden = !e.dataset.m.split(" ").includes(mode);
     fillSelect("fSort", SORTS[mode]); fillSelect("fState", STATES[mode]);
     $("qNew3").textContent = QTEXT[mode].qNew3;
-    $("noteB").hidden = mode !== "b"; $("intro").hidden = mode !== "b" ? false : true;
-    $("segA").setAttribute("aria-pressed", mode === "a" ? "true" : "false"); $("segB").setAttribute("aria-pressed", mode === "b" ? "true" : "false");
-    $("fNoWarn").parentNode.lastChild.textContent = mode === "b" ? " إخفاء العروض التي عليها تحذير (سعر مشكوك)" : " أخفِ التي عليها تحذير";
-    ALL = mode === "b" ? ALLB : ALLA;
+    $("noteB").hidden = mode !== "b"; noteAllDraw(); $("intro").hidden = mode !== "b" ? false : true;
+    $("segA").setAttribute("aria-pressed", mode === "a" ? "true" : "false"); $("segAll").setAttribute("aria-pressed", mode === "all" ? "true" : "false"); $("segB").setAttribute("aria-pressed", mode === "b" ? "true" : "false");
+    $("fNoWarn").parentNode.lastChild.textContent = mode === "all" ? " أخفِ العروض بسعر مشكوك (منخفض جداً)" : mode === "b" ? " إخفاء العروض التي عليها تحذير (سعر مشكوك)" : " أخفِ التي عليها تحذير";
+    ALL = mode === "b" ? ALLB : mode === "all" ? mergeAll() : ALLA;
     $("sub").textContent = mode === "b"
       ? (INFO.pool ? "المحرك قرأ " + fmt(INFO.pool.rows) + " إعلاناً، منها " + fmt(INFO.pool.withoutRef) + " مؤهلة للجزائر وليس لموديلها سعر مرجعي هناك. هذه أفضلها في كل موديل" : "أفضل العروض في كل موديل")
         + (INFO.wide ? ": " + fmt(INFO.wide.total) + " عرضاً من " + fmt(INFO.wide.models) + " موديلاً" + (INFO.wide.damaged ? "، و" + fmt(INFO.wide.damaged) + " معطوبة بلا ترتيب" : "") : "") + "، مرتبة بنسبة انخفاض السعر عن سعر الجديد في أوروبا." + (INFO.wide && INFO.wide.at ? " آخر تحديث: " + when(INFO.wide.at) : "")
-      : SUB_A;
+      : mode === "all" ? subAll() : SUB_A;
     const old = $("sub").querySelector(".sample"); if (old) old.remove();
     if (mode === "b" && INFO.wide && INFO.wide.sample) $("sub").appendChild(el("span", "sample", "بيانات تجريبية"));
   }
@@ -501,17 +531,17 @@ const getJson = (name) => (typeof window.DZ_LOAD === "function" ? window.DZ_LOAD
     return widePromise;
   }
   async function switchTo(m, keepState) {
-    if (m === "b" && !INFO.wide) m = "a";
+    if ((m === "b" || m === "all") && !INFO.wide) m = "a";
     if (m === mode && !keepState) return;
     snaps[mode] = state();
     mode = m; dataMsg = "";
     try { localStorage.setItem("dzOffersList", mode); } catch {}
     if (mode === "b" && !ALLB.length) { applyMode(); setState({}); $("sheet").textContent = ""; $("sheet").appendChild(el("p", "empty", "جارٍ تحميل القائمة الثانية…")); await loadWide(); }
-    applyMode(); setState(snaps[mode] || {});
+    applyMode(); setState(snaps[mode] || {}); if (mode === "all") ensureWide();
   }
   let SUB_A = $("sub").textContent;
   // the site copy hands over the header's facts once its data is open (see headInfo)
-  window.DZ_SET_INFO = (i) => { if (!i || typeof i !== "object") return; Object.assign(INFO, i); headInfo(); SUB_A = $("sub").textContent; };
+  window.DZ_SET_INFO = (i) => { if (!i || typeof i !== "object") return; Object.assign(INFO, i); headInfo(); SUB_A = $("sub").textContent; if (mode === "all" && ALLA.length) { ALL = mergeAll(); $("sub").textContent = subAll(); draw(true); } };
 
   const SORT = {
     profit: (a, b) => b.profit - a.profit, pct: (a, b) => b.pct - a.pct || b.profit - a.profit, price: (a, b) => a.p - b.p || b.profit - a.profit,
@@ -553,6 +583,296 @@ const getJson = (name) => (typeof window.DZ_LOAD === "function" ? window.DZ_LOAD
     }).sort(SORT[s.sort] || SORT.profit);
   }
 
+  // ---- 14 Dec 2026, tag p127 (owner: "when I tap an ad of a damaged car, an estimate of the repair ... it adds the parts up"): the repair estimate block of a row ----
+  // The same rules and texts as app/web/core.js (repairPrice, repairEstimate, repairSummary ...); the page's own #selftest checks them against the same golden numbers.
+  // The table is INFO.repair (the used-parts table of tag p126; absent = one line "not available yet"). Ticked parts are kept in this browser (localStorage, in try / catch).
+  const RPARTS = [["bumper_f", "المصد الأمامي", 1, "Pare-chocs avant"], ["bumper_r", "المصد الخلفي", 1, "Pare-chocs arrière"], ["bonnet", "غطاء المحرك (الكابو)", 1, "Capot"], ["wing_f", "الجناح الأمامي", 2, "Aile avant"], ["door_f", "الباب الأمامي", 2, "Porte avant"], ["door_r", "الباب الخلفي", 2, "Porte arrière"],
+    ["tailgate", "باب الصندوق", 1, "Hayon (coffre)"], ["headlight", "المصباح الأمامي", 2, "Phare avant"], ["taillight", "المصباح الخلفي", 2, "Feu arrière"], ["mirror", "المرآة الجانبية", 2, "Rétroviseur"], ["windscreen", "الزجاج الأمامي", 1, "Pare-brise"], ["radiator", "الرادياتور", 1, "Radiateur"],
+    ["ac_condenser", "مكثف المكيف", 1, "Condenseur de clim"], ["front_panel", "الواجهة الأمامية الحاملة", 1, "Face avant"], ["crash_beam", "عارضة الصدمات", 1, "Renfort de pare-chocs"], ["airbag", "الوسادة الهوائية", 4, "Airbag"], ["rim", "الجنط", 4, "Jante"], ["susp_arm", "ذراع التعليق", 2, "Triangle de suspension"],
+    ["wheel_arch_liner", "بطانة الرفرف", 2, "Pare-boue"], ["grille", "الشبك الأمامي", 1, "Calandre"], ["fog_light", "مصباح الضباب", 2, "Antibrouillard"]];
+  const RPAINTED = ["bumper_f", "bumper_r", "bonnet", "wing_f", "door_f", "door_r", "tailgate"];
+  const RMAX = Object.create(null); for (const p of RPARTS) RMAX[p[0]] = p[2];
+  const R_KEEP = 200, R_ID_MAX = 200, R_PANEL_MAX = 500000; // ids up to 200 characters (real ids reach 82)
+  const R_TITLE = "تقدير قطع الإصلاح", R_NONE = "جدول أسعار القطع غير متاح بعد", R_NOTE = "أسعار قطع مستعملة معروضة في مواقع القطع الأوروبية (نوفمبر 2026). تقريبية: بلا شحن القطع وبلا أعطال غير ظاهرة.";
+  const R_FROM_AD = "ذكر الإعلان هذه القطع", R_HINT = "اضغط على القطع المتضررة كما تراها في الصور لتُحسب تكلفتها", R_ROUGH = "بعض الأسعار تقريبية: من فئة أوسع من الموديل أو من عدد قليل من العروض";
+  const R_PAINT_SET = "ضع تكلفة الدهان واليد العاملة للوحة في الإعدادات";
+  const rOwn = (o, k) => o != null && Object.prototype.hasOwnProperty.call(o, k);
+  const rObj = (x) => x !== null && typeof x === "object" && !Array.isArray(x);
+  const rNum = (x) => typeof x === "number" && isFinite(x);
+  const rLtr = (s) => String.fromCharCode(8294) + s + String.fromCharCode(8297);
+  const rPanels = (n) => { const k = Math.floor(Number(n)); return k === 1 ? "لوحة واحدة" : k === 2 ? "لوحتان" : rLtr(String(k)) + (k >= 3 && k <= 10 ? " لوحات" : " لوحة"); };
+  const rInt = (n) => (rNum(n) ? String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ",") : "-");
+  const rEur = (n) => (rNum(n) ? rLtr(rInt(n)) + " €" : "-");
+  const rDzd = (n) => (rNum(n) ? rLtr(rInt(n)) + " دج" : "-");
+  const repTable = (info) => { const r = info && typeof info === "object" && rOwn(info, "repair") ? info.repair : null; if (!rObj(r) || r.v !== 1) return null; return rObj(r.all) || rObj(r.models) || rObj(r.makes) ? r : null; };
+  const repCell = (c) => {
+    if (!Array.isArray(c) || c.length < 4) return null;
+    for (let i = 0; i < 4; i++) if (!rNum(c[i])) return null;
+    const n = c[0], lo = c[1], mid = c[2], hi = c[3];
+    return n < 5 || lo < 0 || mid <= 0 || lo > mid || mid > hi || hi > 1e6 ? null : { n, lo, mid, hi };
+  };
+  function repPrice(table, offer, code) {
+    if (!rObj(table) || typeof code !== "string" || !rOwn(RMAX, code)) return null;
+    const mk = offer && typeof offer.mkey === "string" ? offer.mkey : "";
+    const look = (map, key, level) => {
+      if (!rObj(map) || key === "" || !rOwn(map, key) || !rObj(map[key]) || !rOwn(map[key], code)) return null;
+      const c = repCell(map[key][code]);
+      return c ? { lo: c.lo, mid: c.mid, hi: c.hi, n: c.n, level, rough: level !== "model" || c.n < 15 } : null;
+    };
+    const a = look(table.models, mk, "model") || look(table.makes, mk.split("|")[0], "make");
+    if (a) return a;
+    const c = rObj(table.all) && rOwn(table.all, code) ? repCell(table.all[code]) : null;
+    return c ? { lo: c.lo, mid: c.mid, hi: c.hi, n: c.n, level: "all", rough: true } : null;
+  }
+  function repClean(raw) {
+    const out = {};
+    if (!rObj(raw)) return out;
+    for (const p of RPARTS) { if (!rOwn(raw, p[0])) continue; const v = raw[p[0]]; if (!rNum(v)) continue; const c = Math.min(p[2], Math.floor(v)); if (c >= 1) out[p[0]] = c; }
+    return out;
+  }
+  function repCleanStore(raw) {
+    const out = Object.create(null);
+    if (!rObj(raw)) return out;
+    let ids = Object.keys(raw).filter((id) => id !== "" && id.length <= R_ID_MAX);
+    if (ids.length > R_KEEP) ids = ids.slice(ids.length - R_KEEP);
+    for (const id of ids) out[id] = repClean(raw[id]);
+    return out;
+  }
+  function repStoreSet(store, id, sel, keepEmpty) {
+    const out = Object.create(null), src = store && typeof store === "object" ? store : {};
+    for (const k of Object.keys(src)) if (k !== id) out[k] = src[k];
+    if (typeof id !== "string" || id === "" || id.length > R_ID_MAX) return out;
+    const c = repClean(sel);
+    if (Object.keys(c).length || keepEmpty) out[id] = c;
+    const ids = Object.keys(out);
+    if (ids.length > R_KEEP) for (const k of ids.filter((x) => x !== id).slice(0, ids.length - R_KEEP)) delete out[k];
+    return out;
+  }
+  function repAdPicks(o) { const out = {}; if (!o || !Array.isArray(o.dmgp)) return out; for (const c of o.dmgp.slice(0, 60)) if (typeof c === "string" && rOwn(RMAX, c)) out[c] = 1; return repClean(out); }
+  function repTap(sel, code) { const s = repClean(sel); if (!rOwn(RMAX, code)) return s; const c = s[code] || 0; if (c >= RMAX[code]) delete s[code]; else s[code] = c + 1; return repClean(s); }
+  const repPanelClean = (x) => (rNum(x) && x >= 0 && x <= R_PANEL_MAX ? Math.round(x) : null);
+  // the text of the paint cost field -> whole dinars or null (the same rule as parsePanelDzd of core.js): digits (Western, Arabic-Indic, Persian) and spaces; a thousands separator
+  // (comma, dot, Arabic comma or decimal mark) only in groups of exactly three digits and always the same one, because this page prints 15,000; anything else is invalid
+  const repParsePanel = (s) => {
+    const t = String(s == null ? "" : s).replace(/[٠-٩]/g, (c) => String(c.charCodeAt(0) - 0x660)).replace(/[۰-۹]/g, (c) => String(c.charCodeAt(0) - 0x6f0)).replace(/[\s\u200e\u200f\u2066-\u2069]/g, "");
+    let d = null;
+    if (/^[0-9]+$/.test(t)) d = t; else if (/^[0-9]{1,3}([.,٫،])[0-9]{3}(\1[0-9]{3})*$/.test(t)) d = t.replace(/[^0-9]/g, "");
+    return d == null || d.length > 12 ? null : repPanelClean(Number(d));
+  };
+  // the model key of a row of this page: the page's rows carry mk and md but no mkey (the builder keeps only mk / md); the board's rule: mkey, else (mk + "|" + md) in lower case
+  const repKey = (o) => (o && typeof o.mkey === "string" && o.mkey !== "" ? o.mkey : o && typeof o.mk === "string" && typeof o.md === "string" ? (o.mk + "|" + o.md).toLowerCase() : "");
+  function repEstimate(table, offer, sel) {
+    const s = repClean(sel), est = { partsLo: 0, partsMid: 0, partsHi: 0, panels: 0, unknown: [], rough: false };
+    for (const p of RPARTS) {
+      const c = s[p[0]]; if (!c) continue;
+      if (RPAINTED.includes(p[0])) est.panels += c;
+      const pr = repPrice(table, offer, p[0]);
+      if (!pr) { est.unknown.push(p[0]); continue; }
+      est.partsLo += c * pr.lo; est.partsMid += c * pr.mid; est.partsHi += c * pr.hi;
+      if (pr.rough) est.rough = true;
+    }
+    return est;
+  }
+  function repMoney(est, rate0, panelDzd) {
+    const rate = rNum(rate0) && rate0 > 0 ? rate0 : 280, per = repPanelClean(panelDzd) || 0;
+    const parts = { lo: Math.round(est.partsLo * rate), mid: Math.round(est.partsMid * rate), hi: Math.round(est.partsHi * rate) }, paint = est.panels * per;
+    return { rate, partsDzd: parts, panels: est.panels, panelDzd: per, paintDzd: paint, repair: { lo: parts.lo + paint, mid: parts.mid + paint, hi: parts.hi + paint } };
+  }
+  function repAfter(v, money) {
+    if (v && rNum(v.profit)) return { kind: "profit", lo: v.profit - money.repair.lo, mid: v.profit - money.repair.mid, hi: v.profit - money.repair.hi };
+    if (v && rNum(v.landed)) return { kind: "cost", lo: v.landed + money.repair.lo, mid: v.landed + money.repair.mid, hi: v.landed + money.repair.hi };
+    return null;
+  }
+  function repSummary(table, v, offer, sel, rate, panelDzd) {
+    const s = repClean(sel), ticked = Object.keys(s).length, est = repEstimate(table, offer, s), money = repMoney(est, rate, panelDzd), after = repAfter(v, money), lines = [];
+    if (!ticked) { lines.push({ k: "hint", text: R_HINT }); return { est, money, after, lines }; }
+    if (est.unknown.length < ticked) {
+      lines.push({ k: "parts", text: "القطع المستعملة: من " + rLtr(rInt(est.partsLo)) + " إلى " + rLtr(rInt(est.partsHi)) + " يورو (الوسط " + rLtr(rInt(est.partsMid)) + ")" });
+      if (est.rough) lines.push({ k: "rough", text: R_ROUGH });
+    }
+    if (est.panels > 0) lines.push(money.panelDzd > 0 ? { k: "paint", text: "الدهان واليد العاملة: " + rPanels(est.panels) + " × " + rDzd(money.panelDzd) } : { k: "paintset", text: R_PAINT_SET });
+    lines.push({ k: "total", text: "تكلفة الإصلاح التقريبية: " + rDzd(money.repair.mid) });
+    if (after) lines.push(after.kind === "profit" ? { k: "after", text: "الربح بعد الإصلاح: من " + rLtr(rInt(after.hi)) + " إلى " + rDzd(after.lo) } : { k: "after", text: "التكلفة بعد الإصلاح: " + rDzd(after.mid) });
+    if (est.unknown.length) lines.push({ k: "unknown", text: "بلا سعر: " + est.unknown.map((c) => RPARTS.find((p) => p[0] === c)[1]).join("، ") });
+    return { est, money, after, lines };
+  }
+  function repRows(table, offer, sel) {
+    const s = repClean(sel);
+    return RPARTS.map((p) => { const pr = repPrice(table, offer, p[0]); return { code: p[0], ar: p[1], fr: p[3], max: p[2], count: s[p[0]] || 0, has: !!pr, rough: !!(pr && pr.rough), price: pr ? (pr.rough ? "≈ " : "") + rEur(pr.mid) : "؟" }; });
+  }
+  // the stored choices of this browser: ticked parts per offer id (the newest 200) and the paint cost per panel
+  const REPKEY = "dzRepairSel", REPPKEY = "dzRepairPanel";
+  let repStore = null, repPanel = 0;
+  function repLoad() {
+    if (repStore) return;
+    repStore = Object.create(null);
+    try { repStore = repCleanStore(JSON.parse(localStorage.getItem(REPKEY) || "null")); } catch {}
+    try { repPanel = repPanelClean(JSON.parse(localStorage.getItem(REPPKEY) || "null")) || 0; } catch { repPanel = 0; }
+  }
+  const repWrite = () => { try { localStorage.setItem(REPKEY, JSON.stringify(repStore)); } catch {} };
+  const repWritePanel = () => { try { localStorage.setItem(REPPKEY, JSON.stringify(repPanel)); } catch {} };
+  let repLive = []; // the line painters of the blocks built since the last draw: a change of the paint cost repaints them all
+  function repBlock(o, getTable) { // getTable: only the #selftest passes it (a table of its own); the page reads INFO.repair
+    const box = el("details", "rep"), body = el("div", "rep-body");
+    box.appendChild(el("summary", "rep-h", R_TITLE)); box.appendChild(body);
+    let built = false;
+    const build = () => {
+      if (built) return; built = true;
+      const table = getTable ? getTable() : repTable(INFO), po = { mkey: repKey(o) }; // po: what the price look-up reads
+      if (!table) { body.appendChild(el("div", "note rep-none", R_NONE)); return; }
+      repLoad();
+      const ad = repAdPicks(o), hasAd = Object.keys(ad).length > 0, stored = rOwn(repStore, o.id);
+      let sel = stored ? repClean(repStore[o.id]) : ad, fromAd = !stored && hasAd;
+      const v = { profit: rNum(o.profit) ? o.profit : null, landed: rNum(o.cost) ? o.cost : null };
+      const rate = INFO.rates && rNum(INFO.rates.parallel) ? INFO.rates.parallel : 280;
+      const gridBox = el("div", "rep-grid"), adBox = el("div"), lineBox = el("div"), clearBox = el("div"), pin = el("div", "rep-pin");
+      const paintLines = () => {
+        const sm = repSummary(table, v, po, sel, rate, repPanel);
+        lineBox.textContent = "";
+        for (const l of sm.lines) lineBox.appendChild(el("div", "rline " + l.k, l.text));
+      };
+      const paintAll = () => {
+        gridBox.textContent = ""; adBox.textContent = ""; clearBox.textContent = "";
+        for (const r of repRows(table, po, sel)) {
+          const b = el("button", "rchip" + (r.has ? "" : " none")); b.type = "button"; b.setAttribute("data-code", r.code); b.setAttribute("aria-pressed", r.count > 0 ? "true" : "false");
+          b.appendChild(el("span", "rn", r.ar)); { const f = el("span", "rf", r.fr); f.setAttribute("lang", "fr"); f.setAttribute("dir", "ltr"); b.appendChild(f); } b.appendChild(el("span", "rp", r.price));
+          if (r.count > 0) b.appendChild(el("span", "rc", rLtr("×" + r.count)));
+          b.addEventListener("click", () => { sel = repTap(sel, r.code); fromAd = false; repStore = repStoreSet(repStore, o.id, sel, hasAd); repWrite(); paintAll(); });
+          gridBox.appendChild(b);
+        }
+        if (fromAd) adBox.appendChild(el("div", "rep-ad", R_FROM_AD));
+        if (Object.keys(sel).length) { const c = el("button", "rclear", "مسح"); c.type = "button"; c.addEventListener("click", () => { sel = {}; fromAd = false; repStore = repStoreSet(repStore, o.id, sel, hasAd); repWrite(); paintAll(); }); clearBox.appendChild(c); }
+        paintLines();
+      };
+      const inp = el("input"); inp.type = "text"; inp.setAttribute("inputmode", "decimal"); inp.setAttribute("autocomplete", "off"); inp.value = String(repPanel);
+      inp.addEventListener("input", () => {
+        const c = repParsePanel(inp.value);
+        if (c == null) { inp.setAttribute("aria-invalid", "true"); return; }
+        inp.removeAttribute("aria-invalid"); repPanel = c; repWritePanel(); for (const f of repLive) f();
+      });
+      pin.appendChild(el("span", "", "الدهان واليد العاملة للوحة الواحدة (دج)")); pin.appendChild(inp);
+      repLive.push(paintLines);
+      paintAll();
+      body.appendChild(gridBox); body.appendChild(adBox); body.appendChild(lineBox); body.appendChild(clearBox); body.appendChild(pin); body.appendChild(el("p", "rep-note", R_NOTE));
+    };
+    if (dmgOf(o) > 0) { box.open = true; build(); } else box.addEventListener("toggle", () => { if (box.open) build(); });
+    return box;
+  }
+
+  // ---- 14 Dec 2026, tag p130 (owner: "by default ALL the offers eligible for Algeria, the most profitable for me first: those with an Ouedkniss reference
+  // and those with a price from European prices"): mode "all" = list A and list B in ONE list. A list A row keeps its real profit; a list B row gets, in
+  // memory only, an ESTIMATED profit = round(k x pm x parallel rate) - cost (k = INFO.est: the median ratio of the Algerian price to the European peer
+  // price over the model-years of list A; a make's own k when it has at least 8 model-years). It always carries "تقديري" and "≈". ----
+  let estEst = null, estArr = null;
+  const alNum = (x) => typeof x === "number" && isFinite(x);
+  // 14 Dec 2026, tag p130 fix 2 (manager D1, D2): est = round(k x ref x parallel rate) - cost. ref = the price of the same model, age AND mileage: from the row's own dk
+  // (the drop in percent against peers of the same age and mileage): (pv > 0 ? pv : p) / (1 - dk / 100) when dk is a number under 95, else the peer median pm.
+  // The RANGE where k was measured (D2): an engine of at most 1,800 cc or electric, and a cost not above est.costMax (the 95th percentile of list A's costs). Other rows: { oor: 1 }.
+  function estFor(o, est, rate) { // null = no estimate (no table, no reference price, no cost, no rate); { oor: 1 } = outside the range; else { ep, epct }
+    if (!est || typeof est !== "object" || !alNum(est.k) || !(est.k > 0) || !alNum(rate) || !(rate > 0) || !alNum(o.cost) || !(o.cost > 0)) return null;
+    let ref = null;
+    if (alNum(o.dk) && o.dk < 95) { const base = alNum(o.pv) && o.pv > 0 ? o.pv : o.p; if (alNum(base) && base > 0) ref = base / (1 - o.dk / 100); }
+    if (ref == null && alNum(o.pm) && o.pm > 0) ref = o.pm;
+    if (!(ref > 0)) return null;
+    if (!(o.f === "electric" || (o.cc > 0 && o.cc <= 1800)) || (alNum(est.costMax) && o.cost > est.costMax)) return { oor: 1 };
+    let k = est.k;
+    if (est.makes && typeof est.makes === "object" && Object.prototype.hasOwnProperty.call(est.makes, o.mk)) { const m = est.makes[o.mk]; if (Array.isArray(m) && alNum(m[0]) && m[0] > 0) k = m[0]; }
+    const ep = Math.round(k * ref * rate) - o.cost;
+    return { ep, epct: ep / o.cost * 100 };
+  }
+  function applyEst(list, est, rate) { // marks the rows as list B rows ("_b") and puts the estimate on them (in memory only)
+    for (const o of list) { o._b = 1; const e = estFor(o, est, rate); delete o._ep; delete o._epct; delete o._oor; if (e && e.oor) o._oor = 1; else if (e) { o._ep = e.ep; o._epct = e.epct; } }
+    return list;
+  }
+  function ensureEst() { // INFO.est may arrive after the page started (the site copy hands its info over late): recompute when it, or list B, changed
+    const est = INFO.est || null;
+    if (estEst === est && estArr === ALLB) return;
+    estEst = est; estArr = ALLB;
+    applyEst(ALLB, est, INFO.rates ? INFO.rates.parallel : null);
+  }
+  function mergeAll() { ensureEst(); return ALLA.concat(ALLB); }
+  const vOf = (o) => (o._b ? o._ep : o.profit), pOf = (o) => (o._b ? o._epct : o.pct);
+  const hasV = (v) => (alNum(v) ? 1 : 0);
+  const rkd = (o) => (!dmgOf(o) && (o._b ? !o.old : o.rk > 0) ? 1 : 0); // "ranked": a list A row with a rank, a list B row that is not old; marked (damaged) offers never
+  const lowV = (v) => (alNum(v) ? v : -1e15);
+  const dmOf = (o) => (alNum(o.dm) ? o.dm : -1e9);
+  // the profit sorts: rows with a value first, ranked before the others, then by the value (real or estimated, one scale); rows without an estimate last,
+  // cheaper than their peers (dm) first. The other sorts keep the plain key and break ties by the profit.
+  const tieAll = (a, b) => lowV(vOf(b)) - lowV(vOf(a)) || dmOf(b) - dmOf(a);
+  const rkc = (o) => ((o._b ? !o.old : o.rk > 0) ? 1 : 0), mkd = (o) => (dmgOf(o) ? 1 : 0); // rank class (damage ignored); marked (damaged) offers
+  // D3 (manager, 14 Dec 2026): a marked row never stands above an unmarked row of the same rank class (list A's marked offers have no rank, so they are the unranked class there)
+  const byValue = (f) => (a, b) => (hasV(f(b)) - hasV(f(a))) || (hasV(f(a)) ? (rkc(b) - rkc(a)) || (mkd(a) - mkd(b)) || (f(b) - f(a)) : (mkd(a) - mkd(b))) || tieAll(a, b);
+  const SORT_ALL = {
+    profit: byValue(vOf), pct: byValue(pOf),
+    price: (a, b) => a.p - b.p || tieAll(a, b), since: (a, b) => b._seen - a._seen || tieAll(a, b), km: (a, b) => (a.km ?? 9e9) - (b.km ?? 9e9) || tieAll(a, b),
+    new: (a, b) => (b.y * 12 + (b.mo || 0)) - (a.y * 12 + (a.mo || 0)) || tieAll(a, b),
+  };
+  const defaultsOf = (m) => (m === "all" ? { st: "all", noB2b: false, noWarn: true } : m === "b" ? { st: "ranked", noB2b: true, noWarn: true } : { st: "ranked", noB2b: true, noWarn: false });
+  // which list the page opens on: the address (#list=), else the stored choice; a browser that never made the one-time move (key dzOffersListV) opens "all" once
+  function pickStart(hashList, stored, v, hasWide) {
+    if (!hasWide) return { want: "a", mark: false };
+    if (hashList === "a" || hashList === "b" || hashList === "all") return { want: hashList, mark: false };
+    if (v !== "2") return { want: "all", mark: true };
+    return { want: stored === "a" || stored === "b" || stored === "all" ? stored : "all", mark: false };
+  }
+  function writeMove(ls, want) { ls.setItem("dzOffersListV", "2"); ls.setItem("dzOffersList", want); } // the one-time move is done: the mark and the list the page opened on
+  // the filters of mode "all": the ones both lists share, on every row; the profit and percentage ones read the real or the estimated value
+  function matchesAll(s, src) {
+    const days = Math.max(s.days || 0, 0), cut = days ? Date.now() - days * 864e5 : 0, cut3 = s.qNew3 ? Date.now() - 3 * 864e5 : 0, curY = new Date().getFullYear();
+    const has = (k, v) => !s[k].length || s[k].includes(v);
+    const words = s.q ? s.q.split(/\s+/) : [];
+    if (!src) ensureEst();
+    return (src || ALL).filter((o) => {
+      const dg = dmgOf(o), rk = rkd(o);
+      if (!dg) { if (s.st === "ranked" && !rk) return false; if (s.st === "check" && rk) return false; } else if (s.st === "check" && !o.old) return false;
+      if (!has("makes", o.mk) || !has("models", o.mk + "|" + o.md) || !has("fuels", o.f) || !has("ccs", o.c) || !has("srcs", o.s) || !has("gears", o.g || "none")) return false;
+      if (s.yFrom != null && !(o.y >= s.yFrom)) return false;
+      if (s.yTo != null && !(o.y <= s.yTo)) return false;
+      if (s.km != null && !(o.km <= s.km)) return false;
+      if (s.pMin != null && !(o.p >= s.pMin)) return false;
+      if (s.pMax != null && !(o.p <= s.pMax)) return false;
+      if (s.pct != null && !(pOf(o) >= s.pct)) return false;
+      if (s.profit && !(vOf(o) > 0)) return false;
+      if (words.length && !words.every((w) => o._t.includes(w))) return false;
+      if (cut && !(o._seen >= cut)) return false;
+      if (s.noB2b && o.b2b) return false;
+      if (s.qDz && !((o.f === "petrol" || o.f === "hybrid") && (!o._b || o.y >= curY - 2))) return false;
+      if (s.qP10 && !(pOf(o) >= 10)) return false;
+      if (cut3 && !(o._seen >= cut3)) return false;
+      if (s.qFocus && !FOCUS.has(o.c)) return false;
+      if (s.noWarn && o.sus) { if (dmgPass(s.dmg, dg)) hiddenSus++; return false; } // a suspiciously low price is held back, as list B does by default
+      if (!dmgPass(s.dmg, dg)) { if (dg) hiddenDmg++; return false; }
+      if (dg && s.st === "ranked") { hiddenRk++; return false; }
+      return true;
+    }).sort(SORT_ALL[s.sort] || SORT_ALL.profit);
+  }
+  const subAll = () => { // D5 (14 Dec 2026): the count is the number of rows the default view shows; damaged and held-back rows are named beside it
+    const sv = [hiddenSus, hiddenDmg, hiddenRk]; hiddenSus = 0; hiddenDmg = 0; hiddenRk = 0;
+    const d = defaultsOf("all"), cur = matchesAll({ makes: [], models: [], fuels: [], ccs: [], srcs: [], gears: [], st: d.st, noB2b: d.noB2b, noWarn: d.noWarn, dmg: "with", sort: "profit" });
+    const hs = hiddenSus, hd = hiddenDmg; hiddenSus = sv[0]; hiddenDmg = sv[1]; hiddenRk = sv[2];
+    const nB = cur.reduce((n, o) => n + (o._b ? 1 : 0), 0), nA = cur.length - nB, nD = cur.reduce((n, o) => n + (dmgOf(o) ? 1 : 0), 0);
+    return fmt(cur.length) + " عرضاً: " + fmt(nA) + " لها سعر في الجزائر، " + fmt(nB) + " مقارنة بأسعار أوروبا" + (nD ? "، منها " + fmt(nD) + " معطوبة بلا ترتيب" : "") + (hs ? " · أُخفي " + fmt(hs) + " عرضاً بسعر مشكوك" : "") + (hd ? " · أُخفي " + fmt(hd) + " عرضاً بعطب كبير" : "") + ". من الأكثر ربحاً إلى الأقل." + (INFO.boardAt ? " آخر تحديث للترتيب: " + when(INFO.boardAt) : "");
+  };
+  function noteAllDraw() { // the loading / error line of list B inside mode "all"
+    const n = $("noteAll");
+    if (mode !== "all") { n.hidden = true; return; }
+    if (dataMsg) { n.textContent = dataMsg; n.hidden = false; }
+    else if (INFO.wide && !ALLB.length) { n.textContent = "جارٍ تحميل عروض الموديلات التي ليس لها سعر في الجزائر… تُضاف هنا حين تصل."; n.hidden = false; }
+    else n.hidden = true;
+  }
+  function ensureWide() { // list A shows at once; list B joins when it arrives; a failure leaves list A and the error line
+    noteAllDraw();
+    if (ALLB.length || !INFO.wide) return Promise.resolve();
+    return loadWide().then(() => { if (mode === "all") { ALL = mergeAll(); $("sub").textContent = subAll(); buildLists(); noteAllDraw(); draw(true); } });
+  }
+  function rowAllB(o) { // a list B row inside mode "all": the estimated profit stands where list A shows its profit; the list B lines stay
+    const r = rowB(o), rail = r.firstChild;
+    if (alNum(o._ep)) { // D4: a negative estimate reads "خسارة تقديرية", a positive one "ربح تقديري"
+      rail.insertBefore(el("div", "small estTag", "بلا سعر في الجزائر: مقدَّر من أسعار أوروبا"), rail.firstChild);
+      rail.insertBefore(el("div", "meta estl", (o._ep < 0 ? "خسارة تقديرية ≈ " : "ربح تقديري ≈ ") + dzd(Math.abs(o._ep)) + " (≈ " + Math.abs(o._epct).toFixed(1) + "٪)"), rail.firstChild);
+    } else rail.insertBefore(el("div", "meta estl", o._oor ? "بلا تقدير (خارج نطاق المقارنة)" : "بلا تقدير"), rail.firstChild);
+    return r;
+  }
   function row(o) {
     const r = el("div", "row"), rail = el("div", "rail");
     rail.appendChild(el("div", "rank", o.rk > 0 ? "الترتيب " + o.rk : "بلا ترتيب"));
@@ -592,6 +912,7 @@ const getJson = (name) => (typeof window.DZ_LOAD === "function" ? window.DZ_LOAD
     const more = el("div", "meta");
     more.appendChild(el("span", "bit", "التكلفة " + mdz(o.cost) + " · البيع المتوقع " + mdz(o.dz) + (o._seen ? " · منذ " + dayMonth(new Date(o._seen).toISOString()) : "")));
     c.appendChild(more);
+    c.appendChild(repBlock(o)); // 14 Dec 2026, tag p127
     if (o.u) {
       const links = el("div", "links"), a = el("a", "", "افتح الإعلان في " + (o.s || "موقعه"));
       a.href = o.u; a.target = "_blank"; a.rel = "noopener noreferrer"; links.appendChild(a); c.appendChild(links);
@@ -653,6 +974,7 @@ const getJson = (name) => (typeof window.DZ_LOAD === "function" ? window.DZ_LOAD
     if (o._seen) more.appendChild(el("span", "bit", "أول ظهور " + when(new Date(o._seen).toISOString())));
     if (o.s) more.appendChild(el("span", "bit", o.s));
     c.appendChild(more);
+    c.appendChild(repBlock(o)); // 14 Dec 2026, tag p127
     if (o.u) {
       const links = el("div", "links"), a = el("a", "", "افتح الإعلان في " + (o.s || "موقعه"));
       a.href = o.u; a.target = "_blank"; a.rel = "noopener noreferrer"; links.appendChild(a); c.appendChild(links);
@@ -733,6 +1055,132 @@ const getJson = (name) => (typeof window.DZ_LOAD === "function" ? window.DZ_LOAD
         hiddenDmg = 0; hiddenRk = 0;
       }
     }
+    { // 14 Dec 2026, tag p127: the repair estimate (the same golden numbers as app/web/tests.js)
+      const T0 = { v: 1, made: "x", rows: 1, codes: [], models: { "kia|rio": { bumper_f: [20, 50, 80, 120], door_f: [7, 100, 150, 200] } }, makes: { kia: { bonnet: [30, 60, 90, 130], headlight: [9, 40, 60, 90] } }, all: { bumper_f: [500, 40, 70, 110], mirror: [50, 20, 35, 60], wing_f: [10, 30, 45, 70] } };
+      const of = { mkey: "kia|rio" }, J = JSON.stringify;
+      ok(J(repPrice(T0, of, "bumper_f")) === J({ lo: 50, mid: 80, hi: 120, n: 20, level: "model", rough: false }), "rep: model, n 20, not rough");
+      ok(J(repPrice(T0, of, "door_f")) === J({ lo: 100, mid: 150, hi: 200, n: 7, level: "model", rough: true }), "rep: model n 7 is rough");
+      ok(J(repPrice(T0, of, "bonnet")) === J({ lo: 60, mid: 90, hi: 130, n: 30, level: "make", rough: true }), "rep: make level");
+      ok(J(repPrice(T0, of, "mirror")) === J({ lo: 20, mid: 35, hi: 60, n: 50, level: "all", rough: true }), "rep: all level");
+      ok(repPrice(T0, of, "radiator") === null && repPrice(T0, { mkey: 5 }, "radiator") === null, "rep: none");
+      const sel = { bumper_f: 1, door_f: 2, bonnet: 1, mirror: 2, radiator: 1 };
+      const e = repEstimate(T0, of, sel);
+      ok(J(e) === J({ partsLo: 350, partsMid: 540, partsHi: 770, panels: 4, unknown: ["radiator"], rough: true }), "rep: estimate " + J(e));
+      const m = repMoney(e, 280, 20000);
+      ok(J(m.repair) === J({ lo: 178000, mid: 231200, hi: 295600 }) && m.paintDzd === 80000, "rep: money " + J(m));
+      const a1 = repAfter({ profit: 1000000 }, m), a2 = repAfter({ profit: null, landed: 3000000 }, m);
+      ok(J(a1) === J({ kind: "profit", lo: 822000, mid: 768800, hi: 704400 }) && J(a2) === J({ kind: "cost", lo: 3178000, mid: 3231200, hi: 3295600 }) && repAfter({}, m) === null, "rep: after " + J(a1) + J(a2));
+      const sm = repSummary(T0, { profit: 1000000 }, of, sel, 280, 20000), L = sm.lines.map((l) => l.text);
+      ok(L[0] === "القطع المستعملة: من " + rLtr("350") + " إلى " + rLtr("770") + " يورو (الوسط " + rLtr("540") + ")" && L[1] === R_ROUGH && L[2] === "الدهان واليد العاملة: " + rLtr("4") + " لوحات × " + rLtr("20,000") + " دج", "rep: lines 0-2 " + L.slice(0, 3).join("|"));
+      ok(L[3] === "تكلفة الإصلاح التقريبية: " + rLtr("231,200") + " دج" && L[4] === "الربح بعد الإصلاح: من " + rLtr("704,400") + " إلى " + rLtr("822,000") + " دج" && L[5] === "بلا سعر: الرادياتور" && L.length === 6, "rep: lines 3-5 " + L.slice(3).join("|"));
+      { const pl = (sl) => { const x = repSummary(T0, { profit: 1000000 }, of, sl, 280, 15000).lines.filter((l) => l.k === "paint")[0]; return x ? x.text : ""; };
+        ok(pl({ bumper_f: 1 }) === "الدهان واليد العاملة: لوحة واحدة × " + rLtr("15,000") + " دج" && pl({ door_f: 2 }) === "الدهان واليد العاملة: لوحتان × " + rLtr("15,000") + " دج" && pl({ door_f: 2, bumper_f: 1 }) === "الدهان واليد العاملة: " + rLtr("3") + " لوحات × " + rLtr("15,000") + " دج" && pl({ bumper_f: 1, bumper_r: 1, bonnet: 1, wing_f: 2, door_f: 2, door_r: 2, tailgate: 1 }) === "الدهان واليد العاملة: " + rLtr("10") + " لوحات × " + rLtr("15,000") + " دج" && rPanels(11) === rLtr("11") + " لوحة" && rPanels(2) === "لوحتان", "rep: paint line number agreement 1, 2, 3, 10, 11"); }
+      ok(repSummary(T0, { landed: 3000000 }, of, { door_f: 1 }, 280, 0).lines.map((l) => l.k).join(",") === "parts,rough,paintset,total,after" && repSummary(T0, { landed: 3000000 }, of, {}, 280, 0).lines[0].text === R_HINT, "rep: paintset, cost-after, hint");
+      ok(repSummary(T0, { profit: 5 }, of, { radiator: 1 }, 280, 0).lines.map((l) => l.k).join(",") === "total,after,unknown", "rep: only unpriced parts: no parts line");
+      ok(J(repClean({ door_f: 9, bumper_f: 0, rim: 2.9, mirror: "2", nope: 1, airbag: -1, grille: NaN })) === J({ door_f: 2, rim: 2 }), "rep: clean selection");
+      ok(J(repTap({ door_f: 1 }, "door_f")) === J({ door_f: 2 }) && J(repTap({ door_f: 2 }, "door_f")) === "{}" && J(repTap({}, "bumper_f")) === J({ bumper_f: 1 }) && J(repTap({}, "zzz")) === "{}", "rep: tap cycle");
+      let st = Object.create(null); for (let i = 0; i < 205; i++) st = repStoreSet(st, "id" + i, { grille: 1 }, false);
+      ok(Object.keys(st).length === 200 && !rOwn(st, "id4") && rOwn(st, "id5") && rOwn(st, "id204"), "rep: the 200 cap keeps the newest");
+      st = repStoreSet(st, "id10", { rim: 3 }, false); ok(Object.keys(st).pop() === "id10" && st.id10.rim === 3, "rep: a changed offer becomes the newest");
+      ok(rOwn(repStoreSet({}, "k", {}, true), "k") && !rOwn(repStoreSet({}, "k", {}, false), "k"), "rep: an empty selection is kept only for an ad with parts");
+      ok(J(repAdPicks({ dmgp: ["door_f", "door_f", "zzz", 5, "rim"] })) === J({ door_f: 1, rim: 1 }) && J(repAdPicks({ dmgp: "door_f" })) === "{}" && J(repAdPicks({})) === "{}", "rep: dmgp");
+      const bad = { v: 1, models: JSON.parse('{"__proto__":{"bumper_f":["9","1","2","3"]},"kia|rio":{"bumper_f":[-5,1,2,3],"door_f":[9,5,2,9],"bonnet":[9,-1,2,3]}}'), makes: [], all: { bumper_f: [9, 1, 2, 3], mirror: "x" } };
+      ok(repPrice(bad, { mkey: "__proto__" }, "bumper_f") === null || repPrice(bad, { mkey: "__proto__" }, "bumper_f").level === "all", "rep: hostile __proto__ key");
+      ok(repPrice(bad, of, "door_f") === null && repPrice(bad, of, "bonnet") === null && repPrice(bad, of, "mirror") === null && repPrice(bad, of, "bumper_f").level === "all", "rep: hostile cells fall through");
+      ok(repTable({}) === null && repTable({ repair: { v: 2, all: {} } }) === null && repTable({ repair: { v: 1 } }) === null && repTable({ repair: T0 }) === T0, "rep: table check");
+      ok(repPanelClean(0) === 0 && repPanelClean(500000) === 500000 && repPanelClean(500001) === null && repPanelClean(-1) === null && repPanelClean("5") === null && repPanelClean(1234.6) === 1235, "rep: panel cost limits");
+      // fix round 1: the rows of this page carry mk and md and NO mkey (the real shape); the price look-up must still find the model
+      ok(repKey({ mk: "Kia", md: "Rio" }) === "kia|rio" && repKey({ mkey: "x|y", mk: "A", md: "B" }) === "x|y" && repKey({ mkey: 5, mk: "A", md: "B" }) === "a|b" && repKey({ mkey: "", mk: "A", md: "B" }) === "a|b" && repKey({ mk: "A" }) === "" && repKey({}) === "" && repKey(null) === "", "rep: the model key of a row (mkey, else mk|md in lower case)");
+      const chipsOf = (b) => { const r = []; const w = (n) => { if (/(^| )rchip( |$)/.test(n.className || "")) r.push(Array.from(n.children).map((c) => c.textContent).join("|")); else for (const c of Array.from(n.children)) w(c); }; w(b); return r; };
+      const cr = chipsOf(repBlock({ id: "q3", mk: "Kia", md: "Rio", dmg: 1 }, () => T0)), cm = chipsOf(repBlock({ id: "q4", mkey: "kia|rio", dmg: 1 }, () => T0)), cx = chipsOf(repBlock({ id: "q5", mk: "Zzz", md: "Rio", dmg: 1 }, () => T0));
+      ok(cr.length === 21 && J(cr) === J(cm), "rep: a row with mk and md and no mkey shows the same chips as the row with mkey");
+      ok(cr[0] === "المصد الأمامي|Pare-chocs avant|" + rEur(80) && cr[4] === "الباب الأمامي|Porte avant|≈ " + rEur(150) && cr[2] === "غطاء المحرك (الكابو)|Capot|≈ " + rEur(90) && cr[9] === "المرآة الجانبية|Rétroviseur|≈ " + rEur(35) && cr[11] === "الرادياتور|Radiateur|؟" && cx[0] === "المصد الأمامي|Pare-chocs avant|≈ " + rEur(70), "rep: real row shape: model price without the mark, rough ones with it, none with the question mark (" + cr[0] + " / " + cx[0] + ")");
+      { const fl = repRows(T0, { mkey: "kia|rio" }, {}).map((r) => r.fr), want = ["Pare-chocs avant","Pare-chocs arrière","Capot","Aile avant","Porte avant","Porte arrière","Hayon (coffre)","Phare avant","Feu arrière","Rétroviseur","Pare-brise","Radiateur","Condenseur de clim","Face avant","Renfort de pare-chocs","Airbag","Jante","Triangle de suspension","Pare-boue","Calandre","Antibrouillard"]; ok(J(fl) === J(want), "rep: the 21 French names are the app's, in order"); const bl = repBlock({ id: "q6", mkey: "kia|rio", dmg: 1 }, () => T0), ff = []; { const w = (n) => { if (/(^| )rf( |$)/.test(n.className || "")) ff.push([n.textContent, n.getAttribute("lang"), n.getAttribute("dir"), n.tag || (n.tagName || "").toLowerCase()]); /* 14 Dec 2026, tag p127c: the selftest harness fakes nodes with a .tag field; a real DOM node has .tagName ("SPAN"), so n.tag was undefined in real Chrome and this one check failed (1 of 83) */ else for (const c of Array.from(n.children)) w(c); }; w(bl); } ok(ff.length === 21 && ff.every((x, i) => x[0] === want[i] && x[1] === "fr" && x[2] === "ltr" && x[3] === "span"), "rep: every chip has its French line as own element with lang fr and dir ltr (text only)"); }
+      ok(repParsePanel("15000") === 15000 && repParsePanel("15,000") === 15000 && repParsePanel("15.000") === 15000 && repParsePanel("15" + String.fromCharCode(1643) + "000") === 15000 && repParsePanel("15" + String.fromCharCode(1548) + "000") === 15000 && repParsePanel("15 000") === 15000 && repParsePanel(String.fromCharCode(1633, 1637, 1632, 1632, 1632)) === 15000 && repParsePanel("500,000") === 500000 && repParsePanel("0") === 0 && repParsePanel("1,234,567") === null, "rep: panel cost field reads 15,000 as 15000 (not 15)");
+      ok(["15.5", "1.5", "15,00", "15,0000", "1,234.567", "0,000.000", "0.000,000", "abc", "", "-5", "500001", "15,", ",000", "1e3"].every((x) => repParsePanel(x) === null) && repParsePanel(null) === null, "rep: panel cost field: a fraction, a letter, a sign or a wrong group is invalid");
+      { const raw = {}; for (let i = 0; i < 205; i++) raw["k" + i] = { rim: 1 };
+        const cs = repCleanStore(raw); ok(Object.keys(cs).length === 200 && !rOwn(cs, "k4") && rOwn(cs, "k5") && rOwn(cs, "k204"), "rep: loading keeps only the newest 200");
+        const ci = repCleanStore({ ["a".repeat(82)]: { rim: 1 }, ["b".repeat(200)]: { rim: 2 }, ["c".repeat(201)]: { rim: 3 }, "": { rim: 1 } });
+        ok(Object.keys(ci).length === 2 && rOwn(ci, "a".repeat(82)) && rOwn(ci, "b".repeat(200)), "rep: ids up to 200 characters are remembered (real ids reach 82), longer ones and an empty one are not");
+        ok(rOwn(repStoreSet({}, "a".repeat(82), { rim: 1 }, false), "a".repeat(82)) && rOwn(repStoreSet({}, "b".repeat(200), { rim: 1 }, false), "b".repeat(200)) && !rOwn(repStoreSet({}, "c".repeat(201), { rim: 1 }, false), "c".repeat(201)), "rep: saving an id of 82 or 200 characters works, 201 does not");
+        const all = {}; for (const p of RPARTS) all[p[0]] = p[2]; const worst = {}; for (let i = 0; i < 200; i++) worst[String(i).padStart(200, "x")] = all;
+        ok(JSON.stringify(repCleanStore(worst)).length < 200000, "rep: the worst stored size stays under the shell's 200,000 characters (" + JSON.stringify(repCleanStore(worst)).length + ")"); }
+      { const e2 = repEstimate(T0, of, { bumper_f: 1 }); ok(J(repMoney(e2, 0, 0).partsDzd) === J(repMoney(e2, 280, 0).partsDzd) && J(repMoney(e2, null, 0).partsDzd) === J(repMoney(e2, 280, 0).partsDzd) && J(repMoney(e2, "x", 0).partsDzd) === J(repMoney(e2, 280, 0).partsDzd) && repMoney(e2, 153, 0).partsDzd.mid !== repMoney(e2, 280, 0).partsDzd.mid, "rep: an unusable rate falls back to 280, not to the bank rate"); }
+      { const eh = repEstimate(T0, of, { bumper_f: 1 }); ok(repMoney(eh, 262.5, 0).partsDzd.mid === 21000 && repMoney({ ...eh, partsMid: 81 }, 262.5, 0).partsDzd.mid === 21263, "rep: money is rounded to the nearest dinar (262.5 x 81 = 21262.5 -> 21263)"); }
+      const bx = repBlock({ id: "q1", dmg: 1 }), bc = repBlock({ id: "q2" });
+      ok(bx.open === true && !bc.open, "rep: the block is open for a marked offer and closed for the others");
+      window.__DZ_REP = { repTable, repPrice, repClean, repCleanStore, repStoreSet, repAdPicks, repTap, repEstimate, repMoney, repAfter, repSummary, repRows, repPanelClean, repParsePanel, repKey, repBlock };
+    }
+    { // 14 Dec 2026, tag p130: mode "all" (list A and list B in one list, estimated profit for the rows without an Algerian price)
+      const est = { k: 0.77, n: 124, lo: 0.7, hi: 0.82, makes: { Kia: [0.8, 10], Seat: [0.7, 9] }, costMax: 7000000 }; // two makes: the make-level k must tell Kia from Seat from the overall k
+      const e1 = estFor({ mk: "Kia", pm: 10000, cost: 2000000, cc: 1200 }, est, 280), e2 = estFor({ mk: "Zzz", pm: 10000, cost: 2000000, cc: 1200 }, est, 280), e3 = estFor({ mk: "Seat", pm: 10000, cost: 2000000, cc: 1200 }, est, 280);
+      ok(e1 && e1.ep === 240000 && Math.abs(e1.epct - 12) < 1e-9, "all: the estimate with the make's own k (0.8 x 10000 x 280 - cost)");
+      ok(e2 && e2.ep === 156000 && Math.abs(e2.epct - 7.8) < 1e-9, "all: the estimate with the overall k (0.77)");
+      ok(e3 && e3.ep === -40000 && Math.abs(e3.epct + 2) < 1e-9 && e1.ep !== e3.ep, "all: a second make has its own k (Seat 0.7, Kia 0.8, others 0.77)");
+      ok(estFor({ mk: "Kia", cost: 2e6, cc: 1200 }, est, 280) === null && estFor({ mk: "Kia", pm: 1e4, cc: 1200 }, est, 280) === null && estFor({ mk: "Kia", pm: 1e4, cost: 2e6, cc: 1200 }, est, null) === null, "all: no pm, no cost or no rate: no estimate");
+      ok(estFor({ mk: "Kia", pm: 1e4, cost: 2e6, cc: 1200 }, null, 280) === null && estFor({ mk: "Kia", pm: 1e4, cost: 2e6, cc: 1200 }, {}, 280) === null, "all: no info.est: no estimate");
+      ok(estFor({ mk: "__proto__", pm: 1e4, cost: 2e6, cc: 1200 }, est, 280).ep === 156000 && estFor({ mk: "toString", pm: 1e4, cost: 2e6, cc: 1200 }, est, 280).ep === 156000, "all: a make name that is an object key falls back to the overall k");
+      { // D1: the reference is the price of the same model, age and mileage (from dk), else pm
+        const base = { mk: "Kia", cost: 2000000, cc: 1200, pm: 5000 };
+        const d1 = estFor(Object.assign({ p: 8000, dk: 20 }, base), est, 280), d2 = estFor(Object.assign({ p: 8000, pv: 9000, dk: 10 }, base), est, 280), d3 = estFor(Object.assign({ p: 8000 }, base), est, 280), d4 = estFor(Object.assign({ p: 8000, dk: 96 }, base), est, 280), d5 = estFor(Object.assign({ p: 8000, dk: -25 }, base), est, 280);
+        ok(d1 && d1.ep === 240000, "all D1: with dk the reference is p / (1 - dk/100) (8000 / 0.8 = 10000), not pm");
+        ok(d2 && d2.ep === 240000, "all D1: with dk the reference starts from pv when there is one (9000 / 0.9 = 10000)");
+        ok(d3 && d3.ep === Math.round(0.8 * 5000 * 280) - 2000000 && d4 && d4.ep === d3.ep, "all D1: without dk, or with dk of 95 or more, the reference is pm");
+        ok(d5 && d5.ep === Math.round(0.8 * (8000 / 1.25) * 280) - 2000000, "all D1: a negative dk (above its peers) gives a higher reference");
+      }
+      { // D2: the range where k was measured
+        const base = { mk: "Kia", pm: 10000, cost: 2000000, cc: 1200 };
+        const r1 = estFor(Object.assign({}, base, { cc: 1998 }), est, 280), r2 = estFor(Object.assign({}, base, { cost: 7000001 }), est, 280), r3 = estFor(Object.assign({}, base, { cost: 7000000 }), est, 280), r4 = estFor(Object.assign({}, base, { cc: undefined, f: "electric" }), est, 280), r5 = estFor(Object.assign({}, base, { cc: undefined }), est, 280), r6 = estFor(Object.assign({}, base, { cc: 1800 }), est, 280);
+        ok(r1 && r1.oor === 1 && r2 && r2.oor === 1 && r3 && r3.ep !== undefined && r6 && r6.ep !== undefined, "all D2: over 1800 cc or a cost above costMax is out of the range; the limits themselves are in");
+        ok(r4 && r4.ep !== undefined && r5 && r5.oor === 1, "all D2: electric needs no engine size; an unknown engine size is out of the range");
+        const ro = applyEst([Object.assign({ id: 91, t: "B91", y: 2024, f: "petrol", p: 1, c: "ES", s: "S", _t: "b", _seen: 1 }, base, { cc: 1998 })], est, 280)[0];
+        ok(ro._oor === 1 && ro._ep === undefined && rowAllB(ro).textContent.includes("بلا تقدير (خارج نطاق المقارنة)"), "all D2: an out of range row says so and has no number");
+      }
+      const aR = (id, x) => Object.assign({ id, t: "A" + id, mk: "Kia", md: "Ceed", y: 2024, km: 10000, f: "petrol", p: 10000, c: "ES", s: "S", profit: 100, pct: 5, rk: 1, _t: "a" + id, _seen: T - day }, x);
+      const bR = (id, x) => Object.assign({ id, t: "B" + id, mk: "Kia", md: "Rio", y: 2024, km: 10000, f: "petrol", cc: 1200, p: 10000, c: "ES", s: "S", nw: 20000, dn: 50, dm: 5, pm: 10000, cost: 2000000, _t: "b" + id, _seen: T - day }, x);
+      // ids: A1 ranked 100000, A2 ranked 300000, A3 old 500000, A4 damaged 900000; B11 ranked, estimate 240000 (0.8 x 10000 x 280 - 2,000,000); B12 old, estimate 688000; B13 no pm, dm 5; B14 no cost, dm 9
+      const rowsAll = applyEst([bR(11, {}), bR(12, { old: 1, pm: 12000, cost: 2e6 }), bR(13, { pm: null, dm: 5 }), bR(14, { cost: null, dm: 9 })], est, 280);
+      const A = [aR(1, { profit: 1e5 }), aR(2, { profit: 3e5 }), aR(3, { profit: 5e5, rk: null, old: 1 }), aR(4, { profit: 9e5, rk: null, dmg: 1 })];
+      const merged = A.concat(rowsAll);
+      ok(merged.length === 8 && rowsAll.every((o) => o._b === 1) && A.every((o) => o._b === undefined), "all: the merge keeps both lists, only list B rows are marked");
+      ok(rowsAll[0]._ep === 240000 && rowsAll[1]._ep === 688000 && rowsAll[2]._ep === undefined && rowsAll[3]._ep === undefined, "all: the estimate is put on the list B rows only when it can be computed");
+      const idsA = (list) => list.map((o) => o.id).join(",");
+      ok(idsA(merged.slice().sort(SORT_ALL.profit)) === "2,11,1,12,3,4,14,13", "all: order by one profit scale: ranked, then the unranked ones, rows without an estimate last (" + idsA(merged.slice().sort(SORT_ALL.profit)) + ")");
+      ok(idsA(merged.slice().sort(SORT_ALL.pct)).endsWith(",14,13"), "all: the percentage sort puts rows without an estimate last");
+      { const pr = applyEst([bR(31, { pm: 30000, cost: 6420000 }), bR(32, { pm: 10000, cost: 2040000 })], est, 280);
+        ok(pr[0]._ep === 300000 && pr[1]._ep === 200000 && idsA(pr.slice().sort(SORT_ALL.profit)) === "31,32" && idsA(pr.slice().sort(SORT_ALL.pct)) === "32,31", "all: the percentage sort differs from the profit sort (profit 31,32 / percent 32,31)"); }
+      { // D3: a marked list B row never stands above an unmarked row of the same rank class, whatever its estimate
+        const dd = applyEst([bR(41, { pm: 10000, cost: 2040000 }), bR(42, { pm: 30000, cost: 6420000, dmg: 1 }), bR(43, { pm: 10000, cost: 2040000, old: 1 }), bR(44, { pm: 30000, cost: 6420000, old: 1, dmg: 1 })], est, 280);
+        ok(idsA(dd.slice().sort(SORT_ALL.profit)) === "41,42,43,44" && idsA(dd.slice().reverse().sort(SORT_ALL.profit)) === "41,42,43,44", "all D3: a marked row comes after the unmarked rows of its rank class (" + idsA(dd.slice().sort(SORT_ALL.profit)) + ")");
+        const nm = applyEst([bR(45, { pm: 10000, cost: 2040000 }), bR(46, { pm: 30000, cost: 6420000, dmg: 1, cc: 1998 })], est, 280);
+        ok(nm[1]._ep === undefined && nm[1]._oor === 1 && idsA(nm.slice().sort(SORT_ALL.profit)) === "45,46", "all D3: a marked row out of the range, with no number, comes after the estimated unmarked row (" + idsA(nm.slice().sort(SORT_ALL.profit)) + ")"); }
+      { const rn = rowAllB(applyEst([bR(51, { pm: 10000, cost: 3000000 })], est, 280)[0]), rp = rowAllB(applyEst([bR(52, { pm: 10000, cost: 2000000 })], est, 280)[0]);
+        ok(rn.textContent.includes("خسارة تقديرية ≈") && !rn.textContent.includes("ربح تقديري") && rp.textContent.includes("ربح تقديري ≈") && !rp.textContent.includes("خسارة تقديرية"), "all D4: a negative estimate reads loss, a positive one reads profit");
+        ok(rn.textContent.includes("(≈ 25.3٪)") && rp.textContent.includes("(≈ 12.0٪)"), "all: the percentage carries the approximately sign (" + (rp.textContent.match(/\(≈[^)]*\)/) || [""])[0] + ")"); }
+      { const mem = {}; writeMove({ setItem: (k, v) => { mem[k] = v; } }, "all"); ok(mem.dzOffersListV === "2" && mem.dzOffersList === "all", "all: the one-time move writes its mark (dzOffersListV = 2)"); }
+      ok(idsA(merged.slice().sort(SORT_ALL.price)) === idsA(merged.slice().sort((a, b) => a.p - b.p || tieAll(a, b))) && merged.slice().sort(SORT_ALL.km).length === 8 && merged.slice().sort(SORT_ALL.since).length === 8 && merged.slice().sort(SORT_ALL.new).length === 8, "all: the other sorts run");
+      { const nb = applyEst(rowsAll.map((o) => Object.assign({}, o)), null, 280), mix = A.concat(nb).sort(SORT_ALL.profit);
+        ok(idsA(mix) === "2,1,3,4,14,11,12,13", "all: without info.est the list B rows come after the list A rows, cheaper than their peers first (" + idsA(mix) + ")"); }
+      const SAl = (o) => Object.assign({ makes: [], models: [], fuels: [], ccs: [], srcs: [], gears: [], noB2b: false, noWarn: true, st: "all", sort: "profit", dmg: "with" }, o || {});
+      const runAll = (o, list) => { hiddenSus = 0; hiddenDmg = 0; hiddenRk = 0; const r = matchesAll(SAl(o), list || merged).map((x) => x.id).join(","); const c = hiddenSus + "|" + hiddenDmg + "|" + hiddenRk; hiddenSus = 0; hiddenDmg = 0; hiddenRk = 0; return r + "|" + c; };
+      ok(runAll({}) === "2,11,1,12,3,4,14,13|0|0|0", "all: the defaults show every row, ranked first (" + runAll({}) + ")");
+      ok(runAll({ st: "ranked" }) === "2,11,1,14,13|0|0|1", "all: the state ranked only (" + runAll({ st: "ranked" }) + ")");
+      ok(runAll({ st: "check" }) === "12,3|0|0|0", "all: the state not ranked only (" + runAll({ st: "check" }) + ")");
+      { const x = merged.concat([bR(21, { sus: 1 }), bR(22, { dmg: 2 }), bR(23, { b2b: 1 }), aR(24, { b2b: 1 })]); applyEst(x.filter((o) => o._b), est, 280);
+        ok(runAll({}, x).endsWith("|1|1|0") && !runAll({}, x).split("|")[0].split(",").includes("21") && !runAll({}, x).split("|")[0].split(",").includes("22") && runAll({}, x).split("|")[0].split(",").includes("23") && runAll({}, x).split("|")[0].split(",").includes("24"), "all: the suspicious price and the heavy damage stay hidden, the traders' offers show (" + runAll({}, x) + ")");
+        ok(runAll({ noWarn: false }, x).split("|")[0].split(",").includes("21") && runAll({ noB2b: true }, x).split("|")[0].split(",").every((i) => i !== "23" && i !== "24"), "all: the check boxes work on all rows"); }
+      ok(runAll({ pct: 10 }) === "11,12|0|0|0", "all: the minimum percentage reads the estimated percentage of list B rows (" + runAll({ pct: 10 }) + ")");
+      ok(runAll({ qP10: true }) === "11,12|0|0|0" && runAll({ profit: true }).split("|")[0] === "2,11,1,12,3,4", "all: the chip 10 percent and the profitable only box read the estimated values too (" + runAll({ qP10: true }) + " / " + runAll({ profit: true }) + ")");
+      ok(runAll({ makes: ["Kia"], models: ["Kia|Rio"] }).split("|")[0] === "11,12,14,13", "all: the make and model filters work on both lists");
+      const d0 = defaultsOf("all");
+      ok(d0.st === "all" && d0.noB2b === false && d0.noWarn === true && defaultsOf("a").noB2b === true && defaultsOf("a").st === "ranked" && defaultsOf("a").noWarn === false && defaultsOf("b").noWarn === true && defaultsOf("b").st === "ranked", "all: the defaults of mode all, and the old ones unchanged");
+      ok(SORTS.all[0][0] === "profit" && STATES.all[0][0] === "all", "all: the first sort and the first state are the defaults");
+      { const p1 = pickStart(undefined, "b", null, true), p2 = pickStart(undefined, "b", "2", true), p3 = pickStart(undefined, "a", "2", true), p4 = pickStart(undefined, null, "2", true), p5 = pickStart("b", "a", null, true), p6 = pickStart(undefined, "b", null, false), p7 = pickStart("all", "b", "2", true);
+        ok(p1.want === "all" && p1.mark === true && p2.want === "b" && p2.mark === false && p3.want === "a" && p4.want === "all" && p5.want === "b" && p6.want === "a" && p7.want === "all", "all: a stored list opens all once (dzOffersListV), then the last chosen list is kept"); }
+      { const rb = rowAllB(rowsAll[0]), rn = rowAllB(rowsAll[2]), ra = row(Object.assign({ cost: 1e6, dz: 2e6 }, A[0]));
+        ok(rb.textContent.includes("ربح تقديري ≈") && rb.textContent.includes("تقديري") && rb.textContent.includes("مقدَّر من أسعار أوروبا") && rn.textContent.includes("بلا تقدير") && !ra.textContent.includes("تقديري") && !rn.textContent.includes("ربح تقديري"), "all: a list B row says estimated, a list A row does not, a row without an estimate says so"); }
+      ok(subAll().includes("لها سعر في الجزائر") && subAll().includes("مقارنة بأسعار أوروبا"), "all: the header says how many of each kind");
+    }
     out.unshift(bad ? "FAILED " + bad + " of " + n : "ALL PASS (" + n + ")");
     const pre = $("selftest"); pre.hidden = false; pre.textContent = out.join("\n");
   }
@@ -753,10 +1201,11 @@ const getJson = (name) => (typeof window.DZ_LOAD === "function" ? window.DZ_LOAD
     if (!ALL.length) { if (mode === "b" && dataMsg) { sheet.textContent = ""; sheet.appendChild(el("p", "empty", dataMsg)); $("count").textContent = ""; $("more").hidden = true; } return; }
     if (resetPage) shown = PAGE;
     hiddenSus = 0; hiddenDmg = 0; hiddenRk = 0;
-    if (mode === "b") { const r = filterB(ALL, state(), Date.now()); current = r.list; hiddenSus = r.hidden; hiddenDmg = r.hiddenDmg; } else current = matches(state());
+    if (mode === "b") { const r = filterB(ALL, state(), Date.now()); current = r.list; hiddenSus = r.hidden; hiddenDmg = r.hiddenDmg; } else if (mode === "all") current = matchesAll(state()); else current = matches(state());
     sheet.textContent = "";
+    repLive = []; // p127: the line painters of the blocks drawn before are gone
     if (!current.length) sheet.appendChild(el("p", "empty", "لا عروض بهذه الفلاتر. جرّب «الكل: المرتبة والقديمة» أو امسح الفلاتر."));
-    for (const o of current.slice(0, shown)) sheet.appendChild(mode === "b" ? rowB(o) : row(o));
+    for (const o of current.slice(0, shown)) sheet.appendChild(mode === "b" ? rowB(o) : mode === "all" && o._b ? rowAllB(o) : row(o));
     const dmgMode = $("fDmg").value; // 14 Dec 2026, tag p119
     $("count").textContent = countLine(current, ALL, shown, { sus: hiddenSus, dmg: hiddenDmg, rk: hiddenRk }, dmgMode);
     const act = [];
@@ -778,7 +1227,7 @@ const getJson = (name) => (typeof window.DZ_LOAD === "function" ? window.DZ_LOAD
     list.forEach((it, i) => {
       const p = el("span", "pill"), go = el("button", "", it.name), x = el("button", "x", "×");
       go.type = "button"; x.type = "button"; x.setAttribute("aria-label", "احذف البحث " + it.name);
-      go.addEventListener("click", () => { const t = it.s && it.s.list === "b" ? "b" : "a"; if (t !== mode) { switchTo(t, false).then(() => setState(it.s || {})); } else setState(it.s || {}); });
+      go.addEventListener("click", () => { const t = it.s && it.s.list === "b" ? "b" : it.s && it.s.list === "all" ? "all" : "a"; if (t !== mode) { switchTo(t, false).then(() => setState(it.s || {})); } else setState(it.s || {}); });
       x.addEventListener("click", () => { const l = readSaved(); l.splice(i, 1); writeSaved(l); drawSaved(); });
       p.appendChild(go); p.appendChild(x); box.appendChild(p);
     });
@@ -799,18 +1248,28 @@ const getJson = (name) => (typeof window.DZ_LOAD === "function" ? window.DZ_LOAD
     $("more").addEventListener("click", () => { shown += PAGE; draw(false); });
     document.addEventListener("click", (e) => { for (const d of document.querySelectorAll("details.multi[open]")) if (!d.contains(e.target)) d.open = false; });
     try { if (window.matchMedia("(min-width: 48rem)").matches) $("moreF").open = true; } catch {}
-    drawSaved(); applyMode(); draw(true);
+    drawSaved();
+    // 14 Dec 2026, tag p130: the page opens on "all"; a browser that stored the old list choice opens on "all" once (key dzOffersListV = "2" marks the move)
+    let want = "a";
+    if (INFO.wide) {
+      let st = null, v = null;
+      try { st = localStorage.getItem("dzOffersList"); v = localStorage.getItem("dzOffersListV"); } catch {}
+      const ps = pickStart(HASH.list, st, v, true);
+      want = ps.want;
+      if (ps.mark) { try { writeMove(localStorage, want); } catch {} }
+    }
+    if (want === "all") { mode = "all"; applyMode(); setState({}); } else { applyMode(); draw(true); }
     if (INFO.wide) {
       $("seg").hidden = false;
+      $("segAll").addEventListener("click", () => switchTo("all"));
       $("segA").addEventListener("click", () => switchTo("a"));
       $("segB").addEventListener("click", () => switchTo("b"));
-      let want = HASH.list === "b" ? "b" : HASH.list === "a" ? "a" : "";
-      if (!want) { try { want = localStorage.getItem("dzOffersList") === "b" ? "b" : "a"; } catch { want = "a"; } }
+
       const after = () => {
         if (HASH.more) $("moreF").open = true;
         if (HASH.quick) { for (const id of HASH.quick.split(",")) if ($(id) && !$(id).hidden) $(id).setAttribute("aria-pressed", "true"); draw(true); }
       };
-      if (want === "b") switchTo("b").then(after); else after();
+      if (want === "b") switchTo("b").then(after); else if (want === "all") ensureWide().then(after); else after();
     }
   }
   getJson("offers").then(start)
