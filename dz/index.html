@@ -367,7 +367,7 @@ const getJson = (name) => (typeof window.DZ_LOAD === "function" ? window.DZ_LOAD
   const snaps = {};
   const SORTS = {
     a: [["profit", "الأكثر ربحاً بالدينار"], ["pct", "أعلى نسبة ربح"], ["price", "الأقل سعراً"], ["since", "الأحدث ظهوراً"], ["km", "الأقل كيلومترات"], ["new", "الأحدث تسجيلاً"]],
-    b: [["dn", "الأكبر تخفيضاً عن الجديد"], ["dm", "الأرخص عن مثيلاتها"], ["dk", "الأرخص عن مثيلاتها بنفس العمر والعداد"], ["price", "الأقل سعراً"], ["since", "الأحدث ظهوراً"], ["km", "الأقل مسافة"], ["new", "الأحدث تسجيلاً"], ["cost", "الأقل تكلفة حتى الجزائر"]],
+    b: [["dk", "الأرخص عن مثيلاتها بنفس العمر والعداد"], ["dn", "الأكبر تخفيضاً عن الجديد"], ["dm", "الأرخص عن مثيلاتها"], ["price", "الأقل سعراً"], ["since", "الأحدث ظهوراً"], ["km", "الأقل مسافة"], ["new", "الأحدث تسجيلاً"], ["cost", "الأقل تكلفة حتى الجزائر"]],
   };
   const STATES = {
     a: [["ranked", "المرتبة فقط"], ["all", "الكل: المرتبة والقديمة"], ["check", "القديمة بلا ترتيب فقط"]],
@@ -444,7 +444,7 @@ const getJson = (name) => (typeof window.DZ_LOAD === "function" ? window.DZ_LOAD
   const cheaperChip = (o, pc, tail) => "أرخص من مثيلاتها بـ " + String.fromCharCode(8294) + fmt(gapEur(o, pc)) + " €" + String.fromCharCode(8297) + (tail ? " (" + LRM + pc.toFixed(1) + "%" + LRM + ")" : "");
   const isWarnB = (o) => !!o.sus; // for hiding, only a suspiciously low price counts (net and ccq stay visible chips)
   const SORT_B = {
-    dn: (a, b) => b.dn - a.dn || b.dm - a.dm, dm: (a, b) => (b.dm ?? -1e9) - (a.dm ?? -1e9) || b.dn - a.dn, dk: (a, b) => (b.dk ?? -1e9) - (a.dk ?? -1e9) || b.dn - a.dn, // 6 Dec 2026: dk = below the peers of the same year and mileage (tools/dz_wide.mjs) price: (a, b) => a.p - b.p || b.dn - a.dn,
+    dn: (a, b) => b.dn - a.dn || b.dm - a.dm, dm: (a, b) => (b.dm ?? -1e9) - (a.dm ?? -1e9) || b.dn - a.dn, dk: (a, b) => (b.dk ?? -1e9) - (a.dk ?? -1e9) || b.dn - a.dn, price: (a, b) => a.p - b.p || b.dn - a.dn, // 6 Dec 2026: dk = below the peers of the same year and mileage (tools/dz_wide.mjs). 15 Dec 2026 (tag p133, manager): the price order had slipped into this comment, so "الأقل سعراً" of list B fell back to dn; it is code again.
     since: (a, b) => b._seen - a._seen || b.dn - a.dn, km: (a, b) => (a.km ?? 9e9) - (b.km ?? 9e9) || b.dn - a.dn,
     new: (a, b) => (b.y * 12 + (b.mo || 0)) - (a.y * 12 + (a.mo || 0)) || b.dn - a.dn, cost: (a, b) => (a.cost ?? 9e15) - (b.cost ?? 9e15) || b.dn - a.dn,
   };
@@ -480,8 +480,13 @@ const getJson = (name) => (typeof window.DZ_LOAD === "function" ? window.DZ_LOAD
       if (!dmgPass(s.dmg, dg)) { if (dg) hiddenDmg++; return false; }
       return true;
     }).sort(SORT_B[s.sort] || SORT_B.dn);
-    return { list, hidden, hiddenDmg };
+    return { list: markedLast(list), hidden, hiddenDmg };
   }
+  // 15 Dec 2026, tag p133 (the owner's rule of 14 Dec: damaged cars are kept and MARKED, not ranked among the others; list A and the mode "all" already put them after the others):
+  // in every order of list B a marked row (dmg 1 or 2) comes after every unmarked row, each group in the order of the sort (a stable split; only marked rows: the sort order as it was)
+  const markedLast = (a) => { const u = [], m = []; for (const o of a) (dmgOf(o) ? m : u).push(o); return m.length && u.length ? u.concat(m) : a; };
+  // the same tag: the old default of list B was "dn" and the page stored no sort except inside saved searches; a saved list B search with "dn" moves to "dk" once (key dzOffersSortV = "2" marks the move)
+  function moveSavedSort(list) { let changed = 0; const out = list.map((it) => (it && it.s && it.s.list === "b" && it.s.sort === "dn" ? (changed++, Object.assign({}, it, { s: Object.assign({}, it.s, { sort: "dk" }) })) : it)); return { list: out, changed }; }
 
   const num = (id) => { const v = $(id).value.trim(); if (v === "") return null; const n = Number(v); return Number.isFinite(n) ? n : null; };
   const pressed = (id) => $(id).getAttribute("aria-pressed") === "true";
@@ -1181,6 +1186,28 @@ const getJson = (name) => (typeof window.DZ_LOAD === "function" ? window.DZ_LOAD
         ok(rb.textContent.includes("ربح تقديري ≈") && rb.textContent.includes("تقديري") && rb.textContent.includes("مقدَّر من أسعار أوروبا") && rn.textContent.includes("بلا تقدير") && !ra.textContent.includes("تقديري") && !rn.textContent.includes("ربح تقديري"), "all: a list B row says estimated, a list A row does not, a row without an estimate says so"); }
       ok(subAll().includes("لها سعر في الجزائر") && subAll().includes("مقارنة بأسعار أوروبا"), "all: the header says how many of each kind");
     }
+    { // 15 Dec 2026, tag p133: list B puts marked offers after the unmarked ones in every order and opens on dk
+      const bestM = { dn: 90, dm: 90, dk: 90, p: 1000, km: 100, y: 2026, mo: 12, cost: 1e5, _seen: T };
+      const pm = [mk(61, { dn: 30, dm: 20, dk: 25, p: 14000, km: 30000, y: 2025, mo: 3, cost: 5e6, _seen: T - 9 * day }), mk(62, { dn: 40, dm: 5, dk: 5, p: 12000, km: 50000, y: 2024, mo: 6, cost: 4e6, _seen: T - 5 * day }),
+        mk(63, { dn: 20, dm: 30, dk: 10, p: 16000, km: 10000, y: 2025, mo: 9, cost: 6e6, _seen: T - 3 * day }), mk(64, { dn: 35, dm: 15, p: 13000, km: 40000, y: 2023, mo: 1, cost: 3e6, _seen: T - 20 * day }),
+        mk(65, Object.assign({ dmg: 1 }, bestM)), mk(66, Object.assign({}, bestM, { dmg: 2, dn: 80, dm: 80, dk: 80, p: 2000, km: 200, mo: 11 })), mk(67, Object.assign({}, bestM, { dmg: 1, dn: 70, dm: 70, dk: undefined, p: 3000 }))];
+      const SB = (o) => Object.assign({ makes: [], models: [], fuels: [], ccs: [], srcs: [], gears: [], noB2b: true, noWarn: false, st: "all", sort: "dk", dmg: "only" }, o || {});
+      const orderOf = (sort, dmg) => filterB(pm, SB({ sort, dmg }), T).list.map((x) => x.id).join(",");
+      ok(SORTS.b[0][0] === "dk" && SORTS.b.length === 8 && SORTS.b.some(([k]) => k === "dn") && SORTS.b[0][1] === "الأرخص عن مثيلاتها بنفس العمر والعداد", "p133: the first (default) sort of list B is dk, the eight orders are still there");
+      for (const [k] of SORTS.b) {
+        const all = filterB(pm, SB({ sort: k, dmg: "with" }), T).list, seq = all.map((x) => (dmgOf(x) ? "m" : "u")).join("");
+        const alone = (f, m) => filterB(pm.filter(f), SB({ sort: k, dmg: m }), T).list.map((x) => x.id).join(",");
+        ok(!/m.*u/.test(seq) && seq.includes("m") && seq.includes("u"), "p133: sort " + k + ": no marked row before an unmarked row (" + seq + ")");
+        ok(all.map((x) => x.id).join(",") === [alone((x) => !dmgOf(x), "with"), alone((x) => dmgOf(x) && x.dmg !== 2, "only")].filter(Boolean).join(","), "p133: sort " + k + ": each group in the order of the sort");
+      }
+      ok(orderOf("dk", "with") === "61,63,62,64,65,67" && orderOf("dn", "with") === "62,64,61,63,65,67", "p133: dk and dn, unmarked first (" + orderOf("dk", "with") + " / " + orderOf("dn", "with") + ")");
+      ok(orderOf("dk", "without") === "61,63,62,64" && orderOf("dk", "only") === "65,66,67" && orderOf("km", "only") === "65,67,66" && orderOf("dn", "only") === "65,66,67", "p133: the damaged choice: without has none, only shows the marked rows in the order of the sort");
+      ok(orderOf("zzz", "with") === orderOf("dn", "with") && orderOf(undefined, "with") === orderOf("dn", "with"), "p133: a sort that has no comparator (SORT_B has none for price, as before) falls back to dn, marked rows still last");
+      ok(orderOf("dk", "with").split(",").indexOf("64") < orderOf("dk", "with").split(",").indexOf("65") && filterB(pm.slice(3, 4), SB({ sort: "dk", dmg: "with" }), T).list.length === 1, "p133: a row without dk is after the rows with dk, before the marked rows");
+      { const sv = [{ name: "a", s: { list: "b", sort: "dn", q: "x" } }, { name: "b", s: { list: "b", sort: "price" } }, { name: "c", s: { list: "a", sort: "dn" } }, { name: "d", s: { list: "all", sort: "profit" } }, null, { name: "e" }], r = moveSavedSort(sv);
+        ok(r.changed === 1 && r.list[0].s.sort === "dk" && r.list[0].s.q === "x" && r.list[1].s.sort === "price" && r.list[2].s.sort === "dn" && r.list[3].s.sort === "profit" && r.list[4] === null && r.list[5] === sv[5] && sv[0].s.sort === "dn", "p133: only a list B saved search with dn moves to dk, the input is not changed");
+        ok(moveSavedSort([]).changed === 0 && moveSavedSort([{ name: "z", s: { list: "b", sort: "dk" } }]).changed === 0, "p133: nothing to move, nothing changed"); }
+    }
     out.unshift(bad ? "FAILED " + bad + " of " + n : "ALL PASS (" + n + ")");
     const pre = $("selftest"); pre.hidden = false; pre.textContent = out.join("\n");
   }
@@ -1248,6 +1275,7 @@ const getJson = (name) => (typeof window.DZ_LOAD === "function" ? window.DZ_LOAD
     $("more").addEventListener("click", () => { shown += PAGE; draw(false); });
     document.addEventListener("click", (e) => { for (const d of document.querySelectorAll("details.multi[open]")) if (!d.contains(e.target)) d.open = false; });
     try { if (window.matchMedia("(min-width: 48rem)").matches) $("moreF").open = true; } catch {}
+    try { if (localStorage.getItem("dzOffersSortV") !== "2") { const mv = moveSavedSort(readSaved()); if (mv.changed) writeSaved(mv.list); localStorage.setItem("dzOffersSortV", "2"); } } catch {} // 15 Dec 2026, tag p133
     drawSaved();
     // 14 Dec 2026, tag p130: the page opens on "all"; a browser that stored the old list choice opens on "all" once (key dzOffersListV = "2" marks the move)
     let want = "a";
