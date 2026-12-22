@@ -353,6 +353,20 @@ const getJson = (name) => (typeof window.DZ_LOAD === "function" ? window.DZ_LOAD
   // the ad's word: text only, control and bidi-control characters become blanks, cut at 40 characters (by code points), as dmgWordOf of the app page (review, 14 Dec 2026)
   const dmgWord = (o) => { if (typeof o.dmgw !== "string") return ""; let t = ""; for (const ch of o.dmgw) { const c = ch.codePointAt(0); t += (c < 32 || c === 127 || (c >= 8294 && c <= 8297) || (c >= 8234 && c <= 8238) || c === 8206 || c === 8207 || c === 1564) ? " " : ch; } return Array.from(t.trim()).slice(0, 40).join(""); };
   const dmgNote = (o) => { const d = dmgOf(o), w = dmgWord(o); return DMG_TEXT[d] + (w ? " (كلمة الإعلان: " + String.fromCharCode(8294) + w + String.fromCharCode(8297) + ")" : ""); };
+  // 15 Dec 2026, tag p137: two INFORMATIONAL marks (no rank, order, filter or count depends on them); the same rules and texts as app/web/core.js (uncheckedAgg, kmPerYear, highKm).
+  // Mark 1: an aggregator offer (the host at the start of its id) without chk: the ad page could not be opened by the check. Mark 2: more than 40,000 km per year of age.
+  const AGG_HOST_RE = /trovit|12gebrauchtwagen|leparking|le parking|carvago/i;
+  const UNCHECKED_CHIP = "لم يُفحص", UNCHECKED_NOTE = "لم تُفحص صفحة الإعلان: منقول من موقع وسيط، افتح الإعلان وتأكد من السعر", HIGHKM_CHIP = "عداد مرتفع لعمرها", HIGHKM_LIMIT = 40000;
+  const uncheckedAgg = (o) => !!o && !o.chk && typeof o.id === "string" && AGG_HOST_RE.test(o.id.split("_")[0]);
+  const kmPerYear = (o, now) => {
+    if (!o || typeof o.km !== "number" || !Number.isFinite(o.km) || !(o.km > 0) || typeof o.y !== "number" || !Number.isFinite(o.y) || !(o.y > 0)) return null;
+    const d = now instanceof Date ? now : new Date(now == null ? Date.now() : now), mo = typeof o.mo === "number" && o.mo > 0 ? o.mo : 6;
+    return o.km / Math.max(0.25, d.getFullYear() + (d.getMonth() + 1) / 12 - (o.y + (mo - 1) / 12));
+  };
+  const highKm = (o, now) => { const k = kmPerYear(o, now); return k != null && k > HIGHKM_LIMIT; };
+  const highKmNote = (o, now) => { const k = kmPerYear(o, now); return k == null || !(k > HIGHKM_LIMIT) ? "" : "عداد مرتفع: " + String.fromCharCode(8294) + fmt(Math.round(k / 1000) * 1000) + String.fromCharCode(8297) + " كم في السنة تقريباً (سيارة أسطول أو أجرة غالباً)"; };
+  // a row's chips: the short word, then the sentence (like the damaged mark's two chips)
+  const infoChips = (o, chip, now) => { if (uncheckedAgg(o)) { chip("warn", UNCHECKED_CHIP); chip("plain", UNCHECKED_NOTE); } if (highKm(o, now)) { chip("warn", HIGHKM_CHIP); chip("plain", highKmNote(o, now)); } };
   const DMG_MODES = ["with", "without", "only"];
   const dmgChoice = (s) => (s && DMG_MODES.includes(s.dmg) ? s.dmg : "with"); // (fix round 2, F2) a saved search without the choice restores to "with"
   const FOCUS = new Set(["ES", "FR", "DE", "PL", "LT"]);
@@ -901,6 +915,7 @@ const getJson = (name) => (typeof window.DZ_LOAD === "function" ? window.DZ_LOAD
     const chip = (cls, t) => chips.appendChild(el("span", "chip " + cls, t));
     if (o.nw) chip("fresh", "جديد منذ آخر تحديث");
     if (o.chk) chip("good", "✓ مفحوص " + dayMonth(o.chk)); else if (o.ok === 1) chip("good", "✓ الإعلان حيّ"); // 7 Dec 2026: one check mark
+    infoChips(o, chip); // 15 Dec 2026, tag p137: "not checked" and "high mileage" (informational)
     if (o.old) chip("warn", "قديم: تأكد أنه ما زال معروضاً");
     if (o.usm) chip("warn", "مستوردة: موديل لا يباع جديداً في أوروبا"); else if (o.sus) chip("warn", "سعر منخفض جداً: احذر");
     if (o.ccq) chip("warn", "حجم المحرك غير مؤكد");
@@ -963,6 +978,7 @@ const getJson = (name) => (typeof window.DZ_LOAD === "function" ? window.DZ_LOAD
     // 6 Dec 2026 (manager): the mileage-aware comparison (dk) replaces the plain one (dm) when the offer has it: a 2024 car with 120,000 km is
     // not "25 % under its peers" when its peers have 40,000 km
     if (o.chk) chip("good", "✓ مفحوص " + dayMonth(o.chk)); else if (o.ok === 1) chip("good", "✓ الإعلان حيّ"); // 7 Dec 2026: one check mark
+    infoChips(o, chip); // 15 Dec 2026, tag p137: "not checked" and "high mileage" (informational)
     if (typeof o.dk === "number") chip(o.dk >= 0 ? "good" : "plain", o.dk >= 3 && o.dk < 95 ? cheaperChip(o, o.dk, true) : o.dk >= 0 ? pctDown(o.dk) + " عن مثيلاتها بنفس العمر والعداد" : LRM + "+" + Math.abs(o.dk).toFixed(1) + "%" + LRM + " فوق مثيلاتها بنفس العمر والعداد");
     else if (typeof o.dm === "number") chip(o.dm >= 0 ? "good" : "plain", o.dm >= 3 && o.dm < 95 ? cheaperChip(o, o.dm, false) : o.dm >= 0 ? pctDown(o.dm) + " عن مثيلاتها" : LRM + "+" + Math.abs(o.dm).toFixed(1) + "%" + LRM + " فوق مثيلاتها");
     if (typeof o.cost === "number" || typeof o.be === "number") chip("plain", (typeof o.cost === "number" ? "التكلفة " + mdz(o.cost) : "") + (typeof o.cost === "number" && typeof o.be === "number" ? " · " : "") + (typeof o.be === "number" ? "تربح فوق " + mdz(o.be) : "")); // be = the Algerian ASKING price above which it earns (the sale is assumed 5 % under the asking price)
@@ -1207,6 +1223,38 @@ const getJson = (name) => (typeof window.DZ_LOAD === "function" ? window.DZ_LOAD
       { const sv = [{ name: "a", s: { list: "b", sort: "dn", q: "x" } }, { name: "b", s: { list: "b", sort: "price" } }, { name: "c", s: { list: "a", sort: "dn" } }, { name: "d", s: { list: "all", sort: "profit" } }, null, { name: "e" }], r = moveSavedSort(sv);
         ok(r.changed === 1 && r.list[0].s.sort === "dk" && r.list[0].s.q === "x" && r.list[1].s.sort === "price" && r.list[2].s.sort === "dn" && r.list[3].s.sort === "profit" && r.list[4] === null && r.list[5] === sv[5] && sv[0].s.sort === "dn", "p133: only a list B saved search with dn moves to dk, the input is not changed");
         ok(moveSavedSort([]).changed === 0 && moveSavedSort([{ name: "z", s: { list: "b", sort: "dk" } }]).changed === 0, "p133: nothing to move, nothing changed"); }
+    }
+    { // 15 Dec 2026, tag p137: the two informational marks (exact texts, the edges, set as text, no change of order)
+      const NOW = new Date(2026, 11, 15), AG = "de.trovit.com_a1", LTR = String.fromCharCode(8294), PDI = String.fromCharCode(8297);
+      const o1 = (x) => Object.assign({ id: AG, y: 2025, mo: 1, km: 50000 }, x);
+      ok(UNCHECKED_CHIP === "لم يُفحص" && UNCHECKED_NOTE === "لم تُفحص صفحة الإعلان: منقول من موقع وسيط، افتح الإعلان وتأكد من السعر" && HIGHKM_CHIP === "عداد مرتفع لعمرها", "p137: the texts");
+      ok(uncheckedAgg(o1()) && !uncheckedAgg(o1({ chk: "2026-12-01T10:00:00Z" })) && !uncheckedAgg(o1({ id: "autoboerse.de_x1" })) && !uncheckedAgg(o1({ id: "mock_1" })) && !uncheckedAgg(null) && !uncheckedAgg({}), "p137: mark 1 = aggregator id and no chk (an aggregator row with chk, a plain row without chk: no mark)");
+      ok(["autos.trovit.nl_1", "voiture.trovit.fr_2", "masini.trovit.ro_3", "auto.trovit.it_4", "leparking.fr_5", "carvago.com_6", "12gebrauchtwagen.de_7"].every((id) => uncheckedAgg({ id })) && !uncheckedAgg({ id: "otomoto.pl_x_trovit" }) && !uncheckedAgg({ id: "occasion.largus.fr_carvago" }), "p137: every aggregator host of isAggregator() counts, the word inside a later part of an id does not");
+      ok(kmPerYear(o1({ km: 80000 }), NOW) === 40000 && !highKm(o1({ km: 80000 }), NOW) && highKm(o1({ km: 80001 }), NOW) && highKmNote(o1({ km: 80000 }), NOW) === "", "p137: mark 2 edge: exactly 40,000 km per year is not marked, a kilometre more is");
+      ok(highKmNote(o1({ km: 100000 }), NOW) === "عداد مرتفع: " + LTR + "50,000" + PDI + " كم في السنة تقريباً (سيارة أسطول أو أجرة غالباً)" && highKmNote(o1({ km: 85000 }), NOW) === "عداد مرتفع: " + LTR + "43,000" + PDI + " كم في السنة تقريباً (سيارة أسطول أو أجرة غالباً)", "p137: the note, N rounded to the thousand, exact text");
+      ok(!highKm(o1({ km: 0 }), NOW) && !highKm(o1({ km: undefined }), NOW) && !highKm(o1({ km: null }), NOW) && !highKm(o1({ km: -5 }), NOW) && !highKm(o1({ y: undefined }), NOW) && kmPerYear(o1({ km: 0 }), NOW) === null, "p137: km 0, missing or negative, or no year: no mark 2");
+      ok(Math.abs(kmPerYear({ y: 2025, km: 60000 }, NOW) - 60000 / (2027 - 2025 - 5 / 12)) < 1e-6 && kmPerYear({ y: 2025, mo: 0, km: 60000 }, NOW) === kmPerYear({ y: 2025, km: 60000 }, NOW), "p137: no month (or 0) counts as June");
+      ok(Math.abs(kmPerYear({ y: 2026, mo: 12, km: 10000 }, NOW) - 10000 / 0.25) < 1e-6 && highKm({ y: 2026, mo: 12, km: 10001 }, NOW) && !highKm({ y: 2026, mo: 12, km: 10000 }, NOW), "p137: a car of this month has the age of a quarter of a year, 40,000 km per year is 10,000 km");
+      { const c = []; infoChips(o1({ km: 100000 }), (k, t) => c.push(k + ":" + t), NOW); const c2 = []; infoChips(o1({ km: 100000, chk: "2026-12-01T10:00:00Z" }), (k, t) => c2.push(t), NOW); const c3 = []; infoChips({ id: "autoboerse.de_x", y: 2025, mo: 1, km: 50000 }, (k, t) => c3.push(t), NOW);
+        ok(c.length === 4 && c[0] === "warn:" + UNCHECKED_CHIP && c[1] === "plain:" + UNCHECKED_NOTE && c[2] === "warn:" + HIGHKM_CHIP && c[3].startsWith("plain:عداد مرتفع: ") && c2.length === 2 && c2[0] === HIGHKM_CHIP && c3.length === 0, "p137: the chips: short word then sentence, per mark; an aggregator row with chk shows only mark 2, a plain row nothing"); }
+      { const mkA = (x) => Object.assign(mk(71, { id: AG, pct: 12, profit: 1e6, cost: 2e6, dz: 3e6, rk: 5, y: 2025, mo: 1, km: 100000, nw: 20000, dn: 50 }), x);
+        const txt = (r) => r.textContent, withM = [row(mkA()), rowB(mkA()), rowAllB(mkA({ _oor: 1 }))], without = [row(mkA({ chk: "2026-12-01T10:00:00Z", km: 20000 })), rowB(mkA({ chk: "2026-12-01T10:00:00Z", km: 20000 })), rowAllB(mkA({ chk: "2026-12-01T10:00:00Z", km: 20000, _oor: 1 }))];
+        ok(withM.every((r) => txt(r).includes("لم يُفحص") && txt(r).includes(UNCHECKED_NOTE) && txt(r).includes("عداد مرتفع لعمرها") && txt(r).includes("عداد مرتفع: ") && txt(r).includes("كم في السنة تقريباً")), "p137: list A, list B and the mode all rows show both marks");
+        ok(without.every((r) => !txt(r).includes("لم يُفحص") && !txt(r).includes("عداد مرتفع")), "p137: a row with chk and a low mileage shows neither");
+        const ev = row(mkA({ id: "de.trovit.com_<b>x</b>", t: "<img src=x onerror=alert(1)>" }));
+        ok(ev.querySelectorAll(".chip b, .chip img").length === 0 && [...ev.querySelectorAll(".chip")].every((c) => c.children.length === 0), "p137: the chips are text, never HTML"); }
+      { const base = filterB(items, S(), T).list.map((x) => x.id).join(","), marked = filterB(items.map((x) => Object.assign({}, x, { id: x.id, km: 300000 })), S(), T).list.map((x) => x.id).join(",");
+        ok(base === marked && base === ids(), "p137: the marks change no order or filter result (list B order with and without a high mileage)"); }
+      { // 22 Dec 2026 (after the independent review): the exact order of the three lists, with rows that carry BOTH marks above rows without any
+        const ids3 = (l) => l.map((x) => x.id).join(","), M = (i) => "de.trovit.com_m" + i, both = { km: 300000, chk: undefined }, none = { km: 9000, chk: "2026-12-01T10:00:00Z" };
+        const st = (o) => Object.assign({ makes: [], models: [], fuels: [], ccs: [], srcs: [], gears: [], noB2b: false, noWarn: false, st: "all", sort: "profit", dmg: "with" }, o);
+        const row = (id, i, x) => mk(id, Object.assign({ profit: 900 - i * 100, pct: 30 - i, rk: i + 1, dn: 60 - i * 10, dm: 50 - i, dk: 40 - i, p: 1000 + i }, x));
+        const four = [row("n4", 3, none), row("n2", 1, none), row(M(3), 2, both), row(M(1), 0, both)], want3 = [M(1), "n2", M(3), "n4"].join(",");
+        ok(four.filter((x) => uncheckedAgg(x) && highKm(x, NOW)).length === 2, "p137: two of the four rows of the order check carry both marks");
+        ok(["dn", "dm", "dk", "price"].every((k) => ids3(filterB(four, st({ sort: k }), T).list) === want3), "p137: list B keeps the order of its values, marked or not");
+        ok(["profit", "pct", "price"].every((k) => ids3(matches(st({ sort: k }), four)) === want3), "p137: list A keeps the order of its values, marked or not");
+        ok(["profit", "pct", "price"].every((k) => ids3(matchesAll(st({ sort: k }), four)) === want3), "p137: the list of all offers keeps the order of its values, marked or not");
+      }
     }
     out.unshift(bad ? "FAILED " + bad + " of " + n : "ALL PASS (" + n + ")");
     const pre = $("selftest"); pre.hidden = false; pre.textContent = out.join("\n");
