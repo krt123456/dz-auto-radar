@@ -112,6 +112,19 @@ details.intro a{color:var(--accent);font-weight:600}
 .note{background:var(--fresh-bg);color:var(--fresh);border-radius:10px;padding:10px 14px;font-size:.93rem;margin:0}
 .sample{display:inline-block;margin-inline-start:8px;background:var(--warn-bg);color:var(--warn);border-radius:6px;padding:0 8px;font-size:.8rem;font-weight:600;vertical-align:middle}
 .rail .small{font-size:.8rem;color:var(--muted)}
+/* 23 Dec 2026, tag p141: the auctions section (its own view: the rest of the page is hidden while it is open) */
+.seg #segAuc{grid-column:1/-1}
+.wrap.auc-on>:not(header):not(#seg):not(#aucSec),.wrap.auc-on #sub{display:none !important}
+.wrap.auc-on .seg button:not(#segAuc){background:var(--surface);border-color:var(--line);color:var(--ink)}
+#aucSec{display:flex;flex-direction:column;gap:14px}
+.aucmax{font-weight:600}
+.aucmax.under{color:var(--good)}
+.aucbad{color:#b3261e;font-weight:600}
+:root[data-theme="dark"] .aucbad{color:#ff9a91}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .aucbad{color:#ff9a91}}
+.links a.btn{color:var(--accent-ink)}
+details.aucmore{margin-top:6px}
+details.aucmore>summary{cursor:pointer;color:var(--accent);font-weight:600}
 /* 14 Dec 2026, tag p127: the repair estimate block of a row (a details element: open by itself for a damaged offer) */
 details.rep{margin-top:8px;border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--bg)}
 details.rep>summary{cursor:pointer;font-weight:600;color:var(--accent)}
@@ -149,6 +162,7 @@ details.rep[open]>summary{margin-bottom:8px}
     <button type="button" id="segAll" aria-pressed="true">كل العروض</button>
     <button type="button" id="segA" aria-pressed="false">بسعر الجزائر: الربح</button>
     <button type="button" id="segB" aria-pressed="false">كل الموديلات: التخفيض عن الجديد</button>
+    <button type="button" id="segAuc" aria-pressed="false" hidden>المزادات</button>
   </div>
   <pre id="selftest" hidden></pre>
 
@@ -161,6 +175,7 @@ details.rep[open]>summary{margin-bottom:8px}
       <li data-m="all">عروض الموديلات التي ليس لها سعر في الجزائر يظهر لها ربح تقديري مأخوذ من أسعار أوروبا، وهو في الاتجاه الصحيح لنحو 6 عروض من كل 10، فتحقق منه بنفسك قبل الشراء.</li>
       <li>كل العروض هنا مؤهلة للجزائر: أقل من 3 سنوات عند الوصول، بنزين أو هجين أو كهرباء.</li>
       <li>العروض «المرتبة» شوهدت حديثاً أو فُحصت صفحتها. العروض «بلا ترتيب» قديمة ولم تُفحص منذ أكثر من أسبوع، وأغلبها بيع: افتح الإعلان لتتأكد.</li>
+      <li>الإعلان الذي لم تُفتح صفحته بعد يُرتَّب بـ85% من ربحه حتى نفحصه.</li>
       <li>الصفحة صورة من آخر تحديث كبير، وتتجدد بعد كل تحديث. الإعلانات الجديدة جداً تصل في تنبيهات التطبيق.</li>
       <li>حين يعجبك عرض، افتح الإعلان في موقعه وتواصل مع البائع عبر الموقع نفسه.</li>
       <li>لمعرفة أقصى سعر لكل موديل وسنة في أي موقع آخر: <a href="https://claude.ai/artifact/DeAVF13FMckPnrAfY4Tezg" target="_blank" rel="noopener">دليل أسعار الشراء</a>.</li>
@@ -234,6 +249,30 @@ details.rep[open]>summary{margin-bottom:8px}
   <p class="note" id="noteAll" hidden></p>
   <div class="sheet" id="sheet"><p class="empty">جارٍ تحميل العروض…</p></div>
   <div class="go"><button type="button" class="btn" id="more" hidden>اعرض 100 عرض آخر</button></div>
+
+  <div id="aucSec" hidden>
+    <section class="panel" aria-label="فلاتر المزادات">
+      <div class="checks" style="margin:0 0 12px">
+        <label><input type="checkbox" id="aEl" checked> مؤهلة للجزائر</label>
+        <label><input type="checkbox" id="aUnder"> تحت الحد</label>
+        <label><input type="checkbox" id="a24"> تنتهي خلال 24 ساعة</label>
+        <label><input type="checkbox" id="aNoDmg"> بلا أعطال</label>
+      </div>
+      <div class="filters">
+        <label class="field"><span>البلد</span><select id="aCc"></select></label>
+        <label class="field"><span>الماركة</span><select id="aMake"></select></label>
+        <label class="field"><span>الوقود</span><select id="aFuel"></select></label>
+        <label class="field"><span>السنة من</span><input type="number" id="aYear" inputmode="numeric" min="1990" max="2030" placeholder="أي سنة"></label>
+        <label class="field"><span>أقصى كيلومترات</span><input type="number" id="aKm" inputmode="numeric" min="0" step="5000" placeholder="بلا حد"></label>
+        <label class="field"><span>السعر إلى (يورو)</span><input type="number" id="aPrice" inputmode="numeric" min="0" step="500" placeholder="بلا حد"></label>
+        <label class="field"><span>الترتيب</span><select id="aSort"><option value="best">الأفضل</option><option value="end">تنتهي أولاً</option><option value="price">الأقل سعراً</option><option value="year">الأحدث سنة</option></select></label>
+      </div>
+    </section>
+    <span id="aCount" aria-live="polite"></span>
+    <p class="note" id="aNote" hidden></p>
+    <div class="sheet" id="aSheet" hidden></div>
+    <div class="go"><button type="button" class="btn" id="aMoreBtn" hidden>اعرض 100 مزاد آخر</button></div>
+  </div>
 </div>
 
 <script>
@@ -324,7 +363,7 @@ details.rep[open]>summary{margin-bottom:8px}
 })();
 </script>
 <script>
-const INFO = {"boardAt":null,"freshAt":null,"pass":null,"pricesNewestAd":null,"total":0,"ranked":0,"fresh":0,"rates":null,"wide":null};
+const INFO = {"boardAt":null,"freshAt":null,"pass":null,"pricesNewestAd":null,"total":0,"ranked":0,"fresh":0,"rates":null,"wide":null,"auctions":null};
 // (3 Dec 2026) a data file by name: the page beside its files reads "<name>.json"; a host that defines window.DZ_LOAD (the copy on the GitHub
 // site, whose files are encrypted: tools/dz_site_build.mjs) supplies the parsed data itself.
 const getJson = (name) => (typeof window.DZ_LOAD === "function" ? window.DZ_LOAD(name) : fetch(name + ".json").then((r) => { if (!r.ok) throw new Error("status " + r.status); return r.json(); }));
@@ -457,8 +496,10 @@ const getJson = (name) => (typeof window.DZ_LOAD === "function" ? window.DZ_LOAD
   const gapEur = (o, pc) => Math.round((o.pv || o.p) * (pc / 100) / (1 - pc / 100) / 100) * 100;
   const cheaperChip = (o, pc, tail) => "أرخص من مثيلاتها بـ " + String.fromCharCode(8294) + fmt(gapEur(o, pc)) + " €" + String.fromCharCode(8297) + (tail ? " (" + LRM + pc.toFixed(1) + "%" + LRM + ")" : "");
   const isWarnB = (o) => !!o.sus; // for hiding, only a suspiciously low price counts (net and ccq stay visible chips)
+  // 23 Dec 2026 (tag p146): an ad page not opened yet (no chk) counts at 85% of a positive value in the default orders; negatives and shown numbers do not change.
+  const wv = (x, o) => (x > 0 && !(o && o.chk) ? x * 0.85 : x);
   const SORT_B = {
-    dn: (a, b) => b.dn - a.dn || b.dm - a.dm, dm: (a, b) => (b.dm ?? -1e9) - (a.dm ?? -1e9) || b.dn - a.dn, dk: (a, b) => (b.dk ?? -1e9) - (a.dk ?? -1e9) || b.dn - a.dn, price: (a, b) => a.p - b.p || b.dn - a.dn, // 6 Dec 2026: dk = below the peers of the same year and mileage (tools/dz_wide.mjs). 15 Dec 2026 (tag p133, manager): the price order had slipped into this comment, so "الأقل سعراً" of list B fell back to dn; it is code again.
+    dn: (a, b) => wv(b.dn, b) - wv(a.dn, a) || b.dm - a.dm, dm: (a, b) => (b.dm ?? -1e9) - (a.dm ?? -1e9) || b.dn - a.dn, dk: (a, b) => (b.dk ?? -1e9) - (a.dk ?? -1e9) || b.dn - a.dn, price: (a, b) => a.p - b.p || b.dn - a.dn, // 6 Dec 2026: dk = below the peers of the same year and mileage (tools/dz_wide.mjs). 15 Dec 2026 (tag p133, manager): the price order had slipped into this comment, so "الأقل سعراً" of list B fell back to dn; it is code again.
     since: (a, b) => b._seen - a._seen || b.dn - a.dn, km: (a, b) => (a.km ?? 9e9) - (b.km ?? 9e9) || b.dn - a.dn,
     new: (a, b) => (b.y * 12 + (b.mo || 0)) - (a.y * 12 + (a.mo || 0)) || b.dn - a.dn, cost: (a, b) => (a.cost ?? 9e15) - (b.cost ?? 9e15) || b.dn - a.dn,
   };
@@ -560,10 +601,10 @@ const getJson = (name) => (typeof window.DZ_LOAD === "function" ? window.DZ_LOAD
   }
   let SUB_A = $("sub").textContent;
   // the site copy hands over the header's facts once its data is open (see headInfo)
-  window.DZ_SET_INFO = (i) => { if (!i || typeof i !== "object") return; Object.assign(INFO, i); headInfo(); SUB_A = $("sub").textContent; if (mode === "all" && ALLA.length) { ALL = mergeAll(); $("sub").textContent = subAll(); draw(true); } };
+  window.DZ_SET_INFO = (i) => { if (!i || typeof i !== "object") return; Object.assign(INFO, i); headInfo(); SUB_A = $("sub").textContent; aucButton(); if (mode === "all" && ALLA.length) { ALL = mergeAll(); $("sub").textContent = subAll(); draw(true); } };
 
   const SORT = {
-    profit: (a, b) => b.profit - a.profit, pct: (a, b) => b.pct - a.pct || b.profit - a.profit, price: (a, b) => a.p - b.p || b.profit - a.profit,
+    profit: (a, b) => wv(b.profit, b) - wv(a.profit, a), pct: (a, b) => b.pct - a.pct || b.profit - a.profit, price: (a, b) => a.p - b.p || b.profit - a.profit,
     since: (a, b) => b._seen - a._seen || b.profit - a.profit, km: (a, b) => (a.km ?? 9e9) - (b.km ?? 9e9) || b.profit - a.profit,
     new: (a, b) => (b.y * 12 + (b.mo || 0)) - (a.y * 12 + (a.mo || 0)) || b.profit - a.profit,
   };
@@ -810,6 +851,7 @@ const getJson = (name) => (typeof window.DZ_LOAD === "function" ? window.DZ_LOAD
     applyEst(ALLB, est, INFO.rates ? INFO.rates.parallel : null);
   }
   function mergeAll() { ensureEst(); return ALLA.concat(ALLB); }
+  const vW = (o) => wv(o._b ? o._ep : o.profit, o); // 23 Dec 2026 (p146): weighted value for the merged profit order only
   const vOf = (o) => (o._b ? o._ep : o.profit), pOf = (o) => (o._b ? o._epct : o.pct);
   const hasV = (v) => (alNum(v) ? 1 : 0);
   const rkd = (o) => (!dmgOf(o) && (o._b ? !o.old : o.rk > 0) ? 1 : 0); // "ranked": a list A row with a rank, a list B row that is not old; marked (damaged) offers never
@@ -822,7 +864,7 @@ const getJson = (name) => (typeof window.DZ_LOAD === "function" ? window.DZ_LOAD
   // D3 (manager, 14 Dec 2026): a marked row never stands above an unmarked row of the same rank class (list A's marked offers have no rank, so they are the unranked class there)
   const byValue = (f) => (a, b) => (hasV(f(b)) - hasV(f(a))) || (hasV(f(a)) ? (rkc(b) - rkc(a)) || (mkd(a) - mkd(b)) || (f(b) - f(a)) : (mkd(a) - mkd(b))) || tieAll(a, b);
   const SORT_ALL = {
-    profit: byValue(vOf), pct: byValue(pOf),
+    profit: byValue(vW), pct: byValue(pOf),
     price: (a, b) => a.p - b.p || tieAll(a, b), since: (a, b) => b._seen - a._seen || tieAll(a, b), km: (a, b) => (a.km ?? 9e9) - (b.km ?? 9e9) || tieAll(a, b),
     new: (a, b) => (b.y * 12 + (b.mo || 0)) - (a.y * 12 + (a.mo || 0)) || tieAll(a, b),
   };
@@ -1004,6 +1046,172 @@ const getJson = (name) => (typeof window.DZ_LOAD === "function" ? window.DZ_LOAD
     return r;
   }
 
+  // ---- 23 Dec 2026, tag p141 (owner: auctions section), contract analysis/dz/AUCTIONS_CONTRACT_v1.md. Its own list: never mixed with or counted in the
+  // offers. No profit is shown at the present bid: present price, the highest bid without loss (max) and, in the opened card, the EXPECTED result (pf).
+  // AUC-PURE-BEGIN (self-contained: tools/test_dz_auctions_page.mjs runs this block alone)
+  const aucNum = (v) => typeof v === "number" && isFinite(v);
+  const aucPrice = (o) => (aucNum(o.pe) ? o.pe : aucNum(o.p) ? o.p : null); // without VAT when the lot states it: max is on the same basis
+  const aucBidLabel = (o) => (o.bk === "bid" ? "المزايدة الآن" : o.bk === "start" ? "سعر البداية" : "السعر الحالي");
+  const aucUnder = (o) => (aucNum(o.max) && aucPrice(o) != null ? aucPrice(o) <= o.max : null);
+  const aucToday = (now) => new Date(now).toISOString().slice(0, 10);
+  const aucEndMs = (o) => { const t = o.endq === "time" ? Date.parse(o.end) : o.endq === "day" ? Date.parse(o.end + "T23:59:59Z") : NaN; return isNaN(t) ? null : t; };
+  const aucEnded = (o, now) => (o.endq === "time" ? Date.parse(o.end) <= now : o.endq === "day" && String(o.end) < aucToday(now));
+  function aucTime(o, now) {
+    const t = aucEndMs(o);
+    if (t == null) return { text: "وقت النهاية غير معلن", urgent: false };
+    if (o.endq === "day") { const d = Math.round((Date.parse(o.end) - Date.parse(aucToday(now))) / 864e5); return { text: d <= 0 ? "ينتهي اليوم" : "ينتهي بعد " + d + " ي", urgent: false }; }
+    const left = Math.max(0, t - now), d = Math.floor(left / 864e5), h = Math.floor((left % 864e5) / 36e5), m = Math.floor((left % 36e5) / 6e4);
+    return { text: "ينتهي بعد " + (d ? d + " ي " + h + " س" : h ? h + " س " + m + " د" : m + " د"), urgent: left < 3 * 36e5 };
+  }
+  const aucSoon = (o, now) => (o.endq === "time" ? aucEndMs(o) != null && aucEndMs(o) - now <= 864e5 : o.endq === "day" && o.end === aucToday(now));
+  const aucWhy = (w) => (w === "too old" ? "أقدم من 3 سنوات" : w === "diesel" ? "ديزل" : w === "fuel unknown" ? "نوع الوقود غير معروف" : w === "right-hand drive" ? "المقود على اليمين"
+    : /^fuel /.test(w || "") ? "الوقود ليس بنزيناً ولا هجيناً ولا كهرباء" : /registration/.test(w || "") ? "تاريخ أول تسجيل غير معروف" : "لا تستوفي الشروط");
+  function aucFilter(list, s, now) {
+    return list.filter((o) => {
+      if (aucEnded(o, now)) return false;
+      const p = aucPrice(o);
+      if (s.el && o.el !== 1) return false;
+      if (s.under && aucUnder(o) !== true) return false;
+      if (s.soon && !aucSoon(o, now)) return false;
+      if (s.noDmg && (o.dmg > 0 || o.rms)) return false;
+      if ((s.cc && o.c !== s.cc) || (s.make && o.mk !== s.make) || (s.fuel && o.f !== s.fuel)) return false;
+      if (s.yFrom != null && !(o.y >= s.yFrom)) return false;
+      if (s.km != null && !(o.km <= s.km)) return false;
+      if (s.pMax != null && !(p != null && p <= s.pMax)) return false;
+      return true;
+    });
+  }
+  function aucSort(list, sort) {
+    const end = (o) => aucEndMs(o) ?? 9e15, price = (o) => aucPrice(o) ?? 9e15, byEnd = (a, b) => end(a) - end(b);
+    const group = (o) => (!aucNum(o.max) ? 3 : o.dmg ? 2 : aucUnder(o) === true ? 0 : 1), pf = (o) => (aucNum(o.pf) ? o.pf : -9e15);
+    const f = sort === "end" ? byEnd : sort === "price" ? (a, b) => price(a) - price(b) || byEnd(a, b)
+      : sort === "year" ? (a, b) => (b.y * 12 + (b.mo || 0)) - (a.y * 12 + (a.mo || 0)) || byEnd(a, b)
+      : (a, b) => group(a) - group(b) || !!a.rms - !!b.rms || (pf(b) - pf(a)) || byEnd(a, b);
+    return list.slice().sort(f);
+  }
+  // 23 Dec 2026, p145: what the check of the lot's own page found; unknown codes are ignored
+  const AUC_RM = { brakes: "فرامل", steering: "مقود", suspension: "تعليق", engine: "محرك", gearbox: "علبة السرعة", battery: "بطارية", electric: "كهرباء", glass: "زجاج", body: "هيكل", tyres: "إطارات", charge: "شحن", papers: "وثائق ناقصة", key: "مفتاح", history: "تاريخ مجهول", kmclaim: "عداد غير مؤكد", nostart: "لا يشتغل", fee: "رسوم إضافية" };
+  const aucNotes = (o) => (Array.isArray(o.rm) ? o.rm : []).filter((k) => Object.prototype.hasOwnProperty.call(AUC_RM, k)).map((k) => AUC_RM[k]).join("، ");
+  // AUC-PURE-END
+  let AUC = null, aucShown = PAGE, aucBusy = null, aucTimer = 0, aucCur = [];
+  const aucOpen = () => !$("aucSec").hidden;
+  function aucLabel() {
+    const b = $("segAuc"); if (!b) return;
+    const now = Date.now(), n = AUC ? AUC.filter((o) => !aucEnded(o, now)).length : INFO.auctions ? INFO.auctions.total : 0;
+    b.textContent = "المزادات (" + fmt(n) + ")";
+  }
+  function aucButton() { // the button exists only when the build found auctions; the page is otherwise as before
+    const b = $("segAuc"); if (!b || !INFO.auctions) return;
+    aucLabel(); b.hidden = false; $("seg").hidden = false;
+    if (!INFO.wide) { $("segAll").hidden = true; $("segB").hidden = true; }
+  }
+  const aucState = () => ({ el: $("aEl").checked, under: $("aUnder").checked, soon: $("a24").checked, noDmg: $("aNoDmg").checked, cc: $("aCc").value, make: $("aMake").value, fuel: $("aFuel").value,
+    yFrom: num("aYear"), km: num("aKm"), pMax: num("aPrice"), sort: $("aSort").value || "best" });
+  const aucEur = (v) => fmt(v) + " يورو";
+  function aucCard(o, now) {
+    const r = el("div", "row"), rail = el("div", "rail"), price = aucPrice(o), under = aucUnder(o);
+    r.dataset.auc = o.id;
+    rail.appendChild(el("div", "rank", aucBidLabel(o)));
+    rail.appendChild(el("div", "price" + (under === true ? " good" : under === false ? " neg" : ""), price == null ? "—" : fmt(price) + " €"));
+    if (aucNum(o.pe)) rail.appendChild(el("div", "small", "بدون ضريبة"));
+    r.appendChild(rail);
+    const c = el("div");
+    c.appendChild(el("div", "title", o.t || (o.mk + " " + o.md)));
+    const meta = el("div", "meta"), bit = (t) => { if (t) meta.appendChild(el("span", "bit", t)); };
+    bit(o.y ? (o.mo ? MONTHS[o.mo - 1] + " " + o.y : String(o.y)) : "");
+    bit(o.km != null ? fmt(o.km) + " كم" : "");
+    bit(FUEL[o.f] || o.f || "");
+    bit(o.cc ? fmt(o.cc) + " سم3" : "");
+    bit(GEAR[o.g] || "");
+    bit(CC[o.c] || o.c || "");
+    bit(o.s || "");
+    c.appendChild(meta);
+    if (aucNum(o.max)) c.appendChild(el("div", under === false ? "aucbad" : under ? "aucmax under" : "aucmax", "أقصى مزايدة بلا خسارة: " + aucEur(o.max) + (aucNum(o.pe) ? " بدون ضريبة" : "") + (o.dmg ? " (قبل كلفة الإصلاح)" : "") + (under === false ? " · تجاوزت الحد" : "")));
+    const t = aucTime(o, now);
+    c.appendChild(el("div", "meta auctime" + (t.urgent ? " aucbad" : ""), t.text));
+    const chips = el("div", "chips"), chip = (cls, text) => chips.appendChild(el("span", "chip " + cls, text));
+    if (o.rsv) chip("warn", "لم يبلغ الحد الأدنى للبائع");
+    if (aucNotes(o)) chip("warn", "ملاحظات الفحص: " + aucNotes(o));
+    if (o.bids > 0) chip("plain", "عدد المزايدات: " + fmt(o.bids));
+    if (o.who === "pro") chip("warn", "للتجار فقط");
+    if (!aucNum(o.fee)) chip("warn", "الرسوم غير محسوبة");
+    if (o.dmg > 0) chip("warn", "معطوبة");
+    if (o.lot) chip("warn", "عدة سيارات");
+    if (o.el !== 1) chip("warn", "غير مؤهلة: " + aucWhy(o.elw));
+    if (o.lc) chip("plain", "✓ مفحوص");
+    if (chips.childNodes.length) c.appendChild(chips);
+    c.appendChild(el("div", "meta", "السعر الحالي ليس السعر النهائي"));
+    if (aucNum(o.pf) && aucNum(o.xp)) {
+      const d = el("details", "aucmore"); d.appendChild(el("summary", "", "النتيجة المتوقعة"));
+      d.appendChild(el("div", "meta", "الربح المتوقع إن بيعت بالسعر المتوقع (" + aucEur(o.xp) + ")"));
+      d.appendChild(el("div", o.pf < 0 ? "aucbad" : "aucmax under", dzd(o.pf)));
+      c.appendChild(d);
+    }
+    if (/^https:\/\//.test(String(o.u || ""))) {
+      const links = el("div", "links"), a = el("a", "btn", "افتح المزاد");
+      a.href = o.u; a.target = "_blank"; a.rel = "noopener noreferrer"; links.appendChild(a); c.appendChild(links);
+    }
+    r.appendChild(c);
+    return r;
+  }
+  function aucDraw(reset) {
+    if (!AUC) return;
+    if (reset) aucShown = PAGE;
+    const now = Date.now(), s = aucState(), sheet = $("aSheet");
+    const open = new Set();
+    for (const row of sheet.childNodes) if (row.dataset && row.querySelector && row.querySelector("details.aucmore[open]")) open.add(row.dataset.auc);
+    aucCur = aucSort(aucFilter(AUC, s, now), s.sort);
+    sheet.textContent = ""; sheet.hidden = false;
+    if (!aucCur.length) sheet.appendChild(el("p", "empty", "لا مزادات بهذه الفلاتر. جرّب إلغاء «مؤهلة للجزائر»."));
+    for (const o of aucCur.slice(0, aucShown)) { const card = aucCard(o, now); if (open.has(o.id)) card.querySelector("details.aucmore").open = true; sheet.appendChild(card); }
+    $("aCount").textContent = fmt(aucCur.length) + " مزاداً" + (aucCur.length > aucShown ? " · المعروض الآن أول " + aucShown : "");
+    $("aMoreBtn").hidden = aucCur.length <= aucShown;
+    aucLabel();
+  }
+  function aucTick() { // ended lots go without a reload; the time left is refreshed in place
+    if (!AUC) return;
+    const now = Date.now(), byId = new Map(AUC.map((o) => [o.id, o]));
+    if (aucCur.some((o) => aucEnded(o, now))) { aucDraw(false); return; }
+    for (const row of $("aSheet").childNodes) {
+      const o = row.dataset && byId.get(row.dataset.auc); if (!o) continue;
+      const t = aucTime(o, now), e = row.querySelector(".auctime"); e.textContent = t.text; e.className = "meta auctime" + (t.urgent ? " aucbad" : "");
+    }
+    aucLabel();
+  }
+  function aucFill() {
+    const fill = (id, key, label, all) => {
+      const m = new Map(); for (const o of AUC) if (o[key]) m.set(o[key], (m.get(o[key]) || 0) + 1);
+      fillSelect(id, [["", all]].concat([...m.keys()].sort().map((v) => [v, label(v)])));
+    };
+    fill("aCc", "c", (v) => CC[v] || v, "كل البلدان"); fill("aMake", "mk", (v) => v, "كل الماركات"); fill("aFuel", "f", (v) => FUEL[v] || v, "كل الأنواع");
+  }
+  function aucLoad() {
+    if (AUC || aucBusy) return;
+    const note = $("aNote"); note.textContent = "جارٍ تحميل المزادات…"; note.hidden = false;
+    aucBusy = getJson("auctions").then((d) => {
+      if (!Array.isArray(d) || !d.length) throw new Error("empty");
+      AUC = d.filter((o) => o && o.id);
+      note.hidden = true; aucFill(); aucDraw(true);
+      if (!aucTimer) aucTimer = setInterval(aucTick, 30000);
+    }).catch(() => { AUC = null; note.textContent = "ملف المزادات غير موجود أو فارغ بعد. أعد المحاولة لاحقاً."; note.hidden = false; }).then(() => { aucBusy = null; });
+  }
+  function aucShow(on) {
+    if (on === aucOpen()) return;
+    $("aucSec").hidden = !on; document.querySelector(".wrap").classList.toggle("auc-on", on);
+    $("segAuc").setAttribute("aria-pressed", on ? "true" : "false");
+    for (const id of ["segAll", "segA", "segB"]) $(id).setAttribute("aria-pressed", !on && id === "seg" + (mode === "all" ? "All" : mode.toUpperCase()) ? "true" : "false");
+    if (on) { aucLoad(); aucTick(); }
+  }
+  function aucInit() {
+    if (!$("segAuc")) return;
+    $("segAuc").addEventListener("click", () => aucShow(true));
+    for (const id of ["segAll", "segA", "segB"]) $(id).addEventListener("click", () => aucShow(false));
+    for (const id of ["aEl", "aUnder", "a24", "aNoDmg", "aCc", "aMake", "aFuel", "aSort"]) $(id).addEventListener("change", () => aucDraw(true));
+    for (const id of ["aYear", "aKm", "aPrice"]) $(id).addEventListener("input", () => aucDraw(true));
+    $("aMoreBtn").addEventListener("click", () => { aucShown += PAGE; aucDraw(false); });
+    aucButton();
+  }
+
   // ---- #selftest: in-page checks of the list B helpers, printed at the top as ALL PASS (n) ----
   if (HASH.selftest) {
     const out = []; let n = 0, bad = 0;
@@ -1165,6 +1373,16 @@ const getJson = (name) => (typeof window.DZ_LOAD === "function" ? window.DZ_LOAD
       const merged = A.concat(rowsAll);
       ok(merged.length === 8 && rowsAll.every((o) => o._b === 1) && A.every((o) => o._b === undefined), "all: the merge keeps both lists, only list B rows are marked");
       ok(rowsAll[0]._ep === 240000 && rowsAll[1]._ep === 688000 && rowsAll[2]._ep === undefined && rowsAll[3]._ep === undefined, "all: the estimate is put on the list B rows only when it can be computed");
+      // 23 Dec 2026 (p146): an unchecked ad counts at 85% in the default orders
+      { const idsW = (list) => list.map((o) => o.id).join(","); const w1 = [aR(81, { profit: 100 }), aR(82, { profit: 90, chk: 1 })], w2 = [aR(83, { profit: 100 }), aR(84, { profit: 80, chk: 1 })];
+        ok(idsW(w1.slice().sort(SORT.profit)) === "82,81", "p146 list A: checked 90 comes before unchecked 100"); ok(idsW(w2.slice().sort(SORT.profit)) === "83,84", "p146 list A: unchecked 100 comes before checked 80");
+        const w3 = [aR(85, { profit: -100 }), aR(86, { profit: -50, chk: 1 })]; ok(idsW(w3.slice().sort(SORT.profit)) === "86,85", "p146 list A: negatives keep the raw order");
+        const b1 = [bR(91, { dn: 100 }), bR(92, { dn: 90, chk: 1 })], b2 = [bR(93, { dn: 100 }), bR(94, { dn: 80, chk: 1 })], b3 = [bR(95, { dn: -100 }), bR(96, { dn: -50, chk: 1 })];
+        ok(idsW(b1.slice().sort(SORT_B.dn)) === "92,91", "p146 list B: checked 90 comes before unchecked 100"); ok(idsW(b2.slice().sort(SORT_B.dn)) === "93,94", "p146 list B: unchecked 100 comes before checked 80"); ok(idsW(b3.slice().sort(SORT_B.dn)) === "96,95", "p146 list B: negatives keep the raw order");
+        const m1 = [aR(97, { profit: 100 }), aR(98, { profit: 90, chk: 1 })], m2 = [aR(99, { profit: 100 }), aR(101, { profit: 80, chk: 1 })];
+        ok(idsW(m1.slice().sort(SORT_ALL.profit)) === "98,97" && idsW(m2.slice().sort(SORT_ALL.profit)) === "99,101", "p146 merged profit: the same rule");
+        ok(idsW(w1.slice().sort(SORT.pct)) === idsW(w1.slice().sort((a, b) => b.pct - a.pct || b.profit - a.profit)), "p146 other sorts: the percentage order is unchanged"); }
+
       const idsA = (list) => list.map((o) => o.id).join(",");
       ok(idsA(merged.slice().sort(SORT_ALL.profit)) === "2,11,1,12,3,4,14,13", "all: order by one profit scale: ranked, then the unranked ones, rows without an estimate last (" + idsA(merged.slice().sort(SORT_ALL.profit)) + ")");
       ok(idsA(merged.slice().sort(SORT_ALL.pct)).endsWith(",14,13"), "all: the percentage sort puts rows without an estimate last");
@@ -1249,11 +1467,11 @@ const getJson = (name) => (typeof window.DZ_LOAD === "function" ? window.DZ_LOAD
         const ids3 = (l) => l.map((x) => x.id).join(","), M = (i) => "de.trovit.com_m" + i, both = { km: 300000, chk: undefined }, none = { km: 9000, chk: "2026-12-01T10:00:00Z" };
         const st = (o) => Object.assign({ makes: [], models: [], fuels: [], ccs: [], srcs: [], gears: [], noB2b: false, noWarn: false, st: "all", sort: "profit", dmg: "with" }, o);
         const row = (id, i, x) => mk(id, Object.assign({ profit: 900 - i * 100, pct: 30 - i, rk: i + 1, dn: 60 - i * 10, dm: 50 - i, dk: 40 - i, p: 1000 + i }, x));
-        const four = [row("n4", 3, none), row("n2", 1, none), row(M(3), 2, both), row(M(1), 0, both)], want3 = [M(1), "n2", M(3), "n4"].join(",");
+        const four = [row("n4", 3, none), row("n2", 1, none), row(M(3), 2, both), row(M(1), 0, both)], want3 = [M(1), "n2", M(3), "n4"].join(","); const wantW = ["n2", M(1), "n4", M(3)].join(","); // 23 Dec 2026 (p146): in the default profit order an unchecked row counts 85 % (900 -> 765, 700 -> 595); the mileage mark still moves nothing
         ok(four.filter((x) => uncheckedAgg(x) && highKm(x, NOW)).length === 2, "p137: two of the four rows of the order check carry both marks");
         ok(["dn", "dm", "dk", "price"].every((k) => ids3(filterB(four, st({ sort: k }), T).list) === want3), "p137: list B keeps the order of its values, marked or not");
-        ok(["profit", "pct", "price"].every((k) => ids3(matches(st({ sort: k }), four)) === want3), "p137: list A keeps the order of its values, marked or not");
-        ok(["profit", "pct", "price"].every((k) => ids3(matchesAll(st({ sort: k }), four)) === want3), "p137: the list of all offers keeps the order of its values, marked or not");
+        ok(["profit", "pct", "price"].every((k) => ids3(matches(st({ sort: k }), four)) === (k === "profit" ? wantW : want3)), "p137/p146: list A keeps the order of its values, marked or not");
+        ok(["profit", "pct", "price"].every((k) => ids3(matchesAll(st({ sort: k }), four)) === (k === "profit" ? wantW : want3)), "p137/p146: the list of all offers keeps the order of its values, marked or not");
       }
     }
     out.unshift(bad ? "FAILED " + bad + " of " + n : "ALL PASS (" + n + ")");
@@ -1347,6 +1565,7 @@ const getJson = (name) => (typeof window.DZ_LOAD === "function" ? window.DZ_LOAD
       };
       if (want === "b") switchTo("b").then(after); else if (want === "all") ensureWide().then(after); else after();
     }
+    aucInit(); // p141
   }
   getJson("offers").then(start)
     .catch(() => { const s = $("sheet"); s.textContent = ""; s.appendChild(el("p", "empty", "تعذر تحميل العروض. أعد فتح الصفحة، وإن تكرر ذلك أخبرني.")); });
