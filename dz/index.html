@@ -1083,14 +1083,14 @@ const getJson = (name) => (typeof window.DZ_LOAD === "function" ? window.DZ_LOAD
   }
   function aucSort(list, sort) {
     const end = (o) => aucEndMs(o) ?? 9e15, price = (o) => aucPrice(o) ?? 9e15, byEnd = (a, b) => end(a) - end(b);
-    const group = (o) => (!aucNum(o.max) ? 3 : o.dmg ? 2 : aucUnder(o) === true ? 0 : 1), pf = (o) => (aucNum(o.pf) ? o.pf : -9e15);
+    const group = (o) => (!aucNum(o.max) ? 3 : o.dmg || (o.rm || []).includes("agelimit") ? 2 : aucUnder(o) === true ? 0 : 1), pf = (o) => (aucNum(o.pf) ? o.pf : -9e15);
     const f = sort === "end" ? byEnd : sort === "price" ? (a, b) => price(a) - price(b) || byEnd(a, b)
       : sort === "year" ? (a, b) => (b.y * 12 + (b.mo || 0)) - (a.y * 12 + (a.mo || 0)) || byEnd(a, b)
       : (a, b) => group(a) - group(b) || !!a.rms - !!b.rms || (pf(b) - pf(a)) || byEnd(a, b);
     return list.slice().sort(f);
   }
   // 23 Dec 2026, p145: what the check of the lot's own page found; unknown codes are ignored
-  const AUC_RM = { brakes: "فرامل", steering: "مقود", suspension: "تعليق", engine: "محرك", gearbox: "علبة السرعة", battery: "بطارية", electric: "كهرباء", glass: "زجاج", body: "هيكل", tyres: "إطارات", charge: "شحن", papers: "وثائق ناقصة", key: "مفتاح", history: "تاريخ مجهول", kmclaim: "عداد غير مؤكد", nostart: "لا يشتغل", fee: "رسوم إضافية" };
+  const AUC_RM = { brakes: "فرامل", steering: "مقود", suspension: "تعليق", engine: "محرك", gearbox: "علبة السرعة", battery: "بطارية", electric: "كهرباء", glass: "زجاج", body: "هيكل", tyres: "إطارات", charge: "شحن", papers: "وثائق ناقصة", key: "مفتاح", history: "تاريخ مجهول", kmclaim: "عداد غير مؤكد", nostart: "لا يشتغل", fee: "رسوم إضافية", reserve: "للبائع سعر أدنى", agelimit: "تتجاوز 3 سنوات عند الوصول" };
   const aucNotes = (o) => (Array.isArray(o.rm) ? o.rm : []).filter((k) => Object.prototype.hasOwnProperty.call(AUC_RM, k)).map((k) => AUC_RM[k]).join("، ");
   // AUC-PURE-END
   let AUC = null, aucShown = PAGE, aucBusy = null, aucTimer = 0, aucCur = [];
