@@ -174,7 +174,7 @@ details.rep[open]>summary{margin-bottom:8px}
       <li data-m="all">العروض نوعان: عرض له سعر مرجعي في الجزائر وربحه محسوب فعلاً، وعرض بلا سعر في الجزائر وعليه علامة «تقديري».</li>
       <li data-m="all">عروض الموديلات التي ليس لها سعر في الجزائر يظهر لها ربح تقديري مأخوذ من أسعار أوروبا، وهو في الاتجاه الصحيح لنحو 6 عروض من كل 10، فتحقق منه بنفسك قبل الشراء.</li>
       <li>كل العروض هنا مؤهلة للجزائر: أقل من 3 سنوات عند الوصول، بنزين أو هجين أو كهرباء.</li>
-      <li>العروض «المرتبة» شوهدت حديثاً أو فُحصت صفحتها. العروض «بلا ترتيب» قديمة ولم تُفحص منذ أكثر من أسبوع، وأغلبها بيع: افتح الإعلان لتتأكد.</li>
+      <li>العروض «المرتبة» شوهدت حديثاً أو فُحصت صفحتها. العروض «بلا ترتيب» قديمة ولم تُفحص منذ أكثر من أسبوع وأغلبها بيع، أو شهر تسجيلها غير معروف: افتح الإعلان لتتأكد.</li>
       <li>الإعلان الذي لم تُفتح صفحته بعد يُرتَّب بـ85% من ربحه حتى نفحصه.</li>
       <li>الصفحة صورة من آخر تحديث كبير، وتتجدد بعد كل تحديث. الإعلانات الجديدة جداً تصل في تنبيهات التطبيق.</li>
       <li>حين يعجبك عرض، افتح الإعلان في موقعه وتواصل مع البائع عبر الموقع نفسه.</li>
@@ -405,7 +405,7 @@ const getJson = (name) => (typeof window.DZ_LOAD === "function" ? window.DZ_LOAD
   const highKm = (o, now) => { const k = kmPerYear(o, now); return k != null && k > HIGHKM_LIMIT; };
   const highKmNote = (o, now) => { const k = kmPerYear(o, now); return k == null || !(k > HIGHKM_LIMIT) ? "" : "عداد مرتفع: " + String.fromCharCode(8294) + fmt(Math.round(k / 1000) * 1000) + String.fromCharCode(8297) + " كم في السنة تقريباً (سيارة أسطول أو أجرة غالباً)"; };
   // a row's chips: the short word, then the sentence (like the damaged mark's two chips)
-  const infoChips = (o, chip, now) => { if (uncheckedAgg(o)) { chip("warn", UNCHECKED_CHIP); chip("plain", UNCHECKED_NOTE); } if (highKm(o, now)) { chip("warn", HIGHKM_CHIP); chip("plain", highKmNote(o, now)); } };
+  const infoChips = (o, chip, now) => { if (o && o.est === 1) { chip("warn", "سعر مقدّر من أوروبا"); chip("plain", "لا إعلانات لهذا الموديل في الجزائر: السعر محسوب من سعره في أوروبا، فتأكد منه قبل الشراء"); } if (uncheckedAgg(o)) { chip("warn", UNCHECKED_CHIP); chip("plain", UNCHECKED_NOTE); } if (highKm(o, now)) { chip("warn", HIGHKM_CHIP); chip("plain", highKmNote(o, now)); } };
   const DMG_MODES = ["with", "without", "only"];
   const dmgChoice = (s) => (s && DMG_MODES.includes(s.dmg) ? s.dmg : "with"); // (fix round 2, F2) a saved search without the choice restores to "with"
   const FOCUS = new Set(["ES", "FR", "DE", "PL", "LT"]);
@@ -442,8 +442,8 @@ const getJson = (name) => (typeof window.DZ_LOAD === "function" ? window.DZ_LOAD
     $("sub").textContent = !INFO.boardAt ? "من الأكثر ربحاً إلى الأقل." : "من الأكثر ربحاً إلى الأقل. " + from + fmt(INFO.total) + " عرضاً، منها " + fmt(INFO.ranked) + " مرتبة"
       + (INFO.fresh ? " و" + INFO.fresh + " جديدة" : "") + (INFO.damaged ? "، و" + fmt(INFO.damaged) + " معطوبة بلا ترتيب" : "") + ". آخر تحديث للترتيب: " + when(INFO.boardAt) + (INFO.pricesNewestAd ? " · أسعار الجزائر: إعلانات حتى " + dayOf(INFO.pricesNewestAd) : "");
     $("ratesNote").textContent = INFO.rates
-      ? "التكلفة حتى الجزائر: السعر زائد " + fmt(INFO.rates.freight) + " يورو شحن بسعر الصرف " + INFO.rates.parallel + "، ثم الجمارك بسعر الصرف " + INFO.rates.official + "، ثم رسم ثابت حسب حجم المحرك."
-      : "التكلفة حتى الجزائر: السعر زائد الشحن بسعر الصرف الموازي، ثم الجمارك بسعر الصرف الرسمي، ثم رسم ثابت حسب حجم المحرك.";
+      ? "التكلفة حتى الجزائر: السعر زائد النقل البري إلى الميناء حسب بلد السيارة، زائد " + fmt(INFO.rates.freight) + " يورو شحن بسعر الصرف " + INFO.rates.parallel + "، ثم الجمارك بسعر الصرف " + INFO.rates.official + "، ثم رسم ثابت حسب حجم المحرك."
+      : "التكلفة حتى الجزائر: السعر زائد النقل البري إلى الميناء حسب بلد السيارة، زائد الشحن بسعر الصرف الموازي، ثم الجمارك بسعر الصرف الرسمي، ثم رسم ثابت حسب حجم المحرك.";
   }
   headInfo();
 
@@ -497,7 +497,7 @@ const getJson = (name) => (typeof window.DZ_LOAD === "function" ? window.DZ_LOAD
   const cheaperChip = (o, pc, tail) => "أرخص من مثيلاتها بـ " + String.fromCharCode(8294) + fmt(gapEur(o, pc)) + " €" + String.fromCharCode(8297) + (tail ? " (" + LRM + pc.toFixed(1) + "%" + LRM + ")" : "");
   const isWarnB = (o) => !!o.sus; // for hiding, only a suspiciously low price counts (net and ccq stay visible chips)
   // 23 Dec 2026 (tag p146): an ad page not opened yet (no chk) counts at 85% of a positive value in the default orders; negatives and shown numbers do not change.
-  const wv = (x, o) => (x > 0 && !(o && o.chk) ? x * 0.85 : x);
+  const wv = (x, o) => (x > 0 ? x * (o && o.chk ? 1 : 0.85) * (o && o.est === 1 ? 0.2 : 1) : x); // est, tag p164: the Algerian price is an estimate
   const SORT_B = {
     dn: (a, b) => wv(b.dn, b) - wv(a.dn, a) || b.dm - a.dm, dm: (a, b) => (b.dm ?? -1e9) - (a.dm ?? -1e9) || b.dn - a.dn, dk: (a, b) => (b.dk ?? -1e9) - (a.dk ?? -1e9) || b.dn - a.dn, price: (a, b) => a.p - b.p || b.dn - a.dn, // 6 Dec 2026: dk = below the peers of the same year and mileage (tools/dz_wide.mjs). 15 Dec 2026 (tag p133, manager): the price order had slipped into this comment, so "الأقل سعراً" of list B fell back to dn; it is code again.
     since: (a, b) => b._seen - a._seen || b.dn - a.dn, km: (a, b) => (a.km ?? 9e9) - (b.km ?? 9e9) || b.dn - a.dn,
